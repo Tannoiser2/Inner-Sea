@@ -8,6 +8,8 @@
 "log_salta_crescita": "c",
 "log_proroga": "n,n",
 "log_ritorno_alessandro": "n",
+"log_marcia": "a,n",
+"log_stati_minori": "x,x",
 "msg_scegli_civ": "s",
 "msg_scarta_eccesso": "n",
 "msg_schiera": "n",

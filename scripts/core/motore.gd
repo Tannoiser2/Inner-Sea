@@ -338,11 +338,20 @@ func piazzabile(a: String, f: String, ignora_limite := false) -> bool:
 			for g in fazioni(a):
 				if g != compagno:
 					return false   # renderebbe Contesa l'area dell'altra fazione persiana
-	var al_f := alleato_di(f) if f != FAZ_BARB else ""
+	var al_f := alleato_di(f) if f != FAZ_BARB and st["scenario"].get("alleati_rinforzabili", false) else ""
 	if al_f != "" and n(a, al_f) > 0:
 		return piazzabile(a, al_f, ignora_limite)
 	if f != FAZ_BARB and st["civ"].has(f) and str(st["civ"][f].get("alleato_di", "")) != "" and n(a, f) <= 0 and st["fase"] != "preparazione":
 		return false
+	if _regole("annibale") and st["fase"] != "preparazione":
+		# Siracusa cliente di Roma: gli avversari non entrano a Siracusa né nel Mare di Sicilia
+		if (f == "cartagine" or f == "micene") and (a == "syracuse" or a == "sea_of_sicily") and st.get("siracusa_cliente", false):
+			return false
+		if f == "micene":
+			if n(a, "cartagine") > 0:
+				return false   # la Macedonia non entra mai dove c'è Cartagine
+			if st.get("disposizione_macedonia", "") == "bianco" and a != "dalmatia" and a != "noricum" and n(a, "micene") <= 0:
+				return false
 	if f != FAZ_BARB:
 		if st["cilindri"].get(a, "") == "superstizione":
 			return false
@@ -403,7 +412,7 @@ func _metti(a: String, f: String, k: int = 1, ignora_limite := false) -> int:
 				break
 		if not piazzabile(a, f, ignora_limite):
 			break
-		var al_m := alleato_di(f) if f != FAZ_BARB else ""
+		var al_m := alleato_di(f) if f != FAZ_BARB and st["scenario"].get("alleati_rinforzabili", false) else ""
 		if al_m != "" and n(a, al_m) > 0:
 			fatti += _metti(a, al_m, 1, ignora_limite)   # rinforzo alle Città-stato tributarie
 			continue
@@ -479,7 +488,7 @@ func pv(c: String, k: int) -> void:
 		return
 	if k < 0:
 		danno_npc(c)
-	if st["civ"][c].get("eliminata_oro", false) or st["civ"][c].get("alleato_di", "") != "":
+	if st["civ"][c].get("eliminata_oro", false) or st["civ"][c].get("alleato_di", "") != "" or st["scenario"].get("senza_pv", []).has(c):
 		return
 	st["civ"][c]["pv"] = max(0, st["civ"][c]["pv"] + k)
 	log_ev("log_pv", [c, k])
@@ -561,6 +570,10 @@ func _p_partita(f: Dictionary) -> void:
 			f["pc"] = 3
 			st["fase"] = "crescita"
 			log_ev("log_turno", [st["epoca"], st["turno"]])
+			if _regole("annibale"):
+				f["pc"] = 40
+				chiama("stati_minori")
+				return
 			if _regole("greci_persiani") and int(st["epoca"]) == 3 and int(st["turno"]) == 1 and not st.get("accademia_rinnovata", false):
 				st["accademia_rinnovata"] = true
 				var G: Dictionary = st["civ"].get("micene", {})
@@ -568,6 +581,9 @@ func _p_partita(f: Dictionary) -> void:
 					f["pc"] = 30
 					chiedi("micene", "numero", [], "accademia", "msg_accademia_atene", [], {"min": 0, "max": min(3 - int(G["invest"]["91"]), int(G["riserva"]))})
 					return
+			chiama("fase_crescita")
+		40:
+			f["pc"] = 3
 			chiama("fase_crescita")
 		30:
 			var G: Dictionary = st["civ"]["micene"]
@@ -789,9 +805,14 @@ func _p_preparazione(f: Dictionary) -> void:
 			if ["storico", "solitario", "caduta_roma_1"].has(st["scenario"].get("gruppo", "")):
 				for c in st["civ"]:
 					if e_npc(c):
+						var fissi: Array = st["scenario"].get("nemici_fissi", {}).get(c, [])
 						for x in st["civ"]:
-							if not e_npc(x):
+							if (fissi.is_empty() and not e_npc(x)) or fissi.has(x):
 								segna_nemico(c, x, true)
+			if _regole("annibale"):
+				_marcia_annibale()
+				st["pool_minori"] = ["bianco", "nero", "nero", "giallo", "giallo"]
+				st["siracusa_cliente"] = st["civ"].has("fenicia")
 			log_ev("log_inizio", [st["ordine"]])
 			fine_proc(f)
 
@@ -1107,7 +1128,7 @@ func aree_schieramento(c: String) -> Array:
 				r[a] = true
 		return r.keys()
 	var sorgenti: Array = aree_di(c)
-	var al_s := alleato_di(c)
+	var al_s := alleato_di(c) if st["scenario"].get("alleati_rinforzabili", false) else ""
 	if al_s != "":
 		for a in aree_di(al_s):
 			if not sorgenti.has(a):
@@ -1917,6 +1938,9 @@ func _p_fase_resa(f: Dictionary) -> void:
 						if Dati.basso(a) and controlla(a, c):
 							mc += 1
 					k += mc / 3
+				if _regole("annibale") and c == "roma" and st.get("siracusa_cliente", false):
+					k += 1
+					guadagna(c, 1)
 				if _regole("dio_re") and c == "egitto":
 					var og := _oro_dio_re(false)
 					k += og
@@ -2320,6 +2344,17 @@ func _verifiche_scenario() -> bool:
 	controlla_vittoria_scenario()
 	if not st["fine"] and persiani_divisi():
 		_eliminazioni_oro()
+	if not st["fine"] and _regole("annibale") and (st["fase"] == "competizione" or st["fase"] == "resa"):
+		var r := controllore("rome")
+		var k := controllore("carthage")
+		if r == "roma" and k == "roma":
+			st["vincitore_squadra"] = "roma"
+			st["fine_motivo"] = "roma_e_cartagine_romane"
+			_classifica_finale()
+		elif k == "cartagine" and (r == "cartagine" or r == "micene"):
+			st["vincitore_squadra"] = "cartagine"
+			st["fine_motivo"] = "roma_e_cartagine_puniche"
+			_classifica_finale()
 	if not st["fine"] and _regole("dio_re"):
 		if st["civ"].has("egitto") and dischi_mappa("egitto") == 0:
 			st["vincitore_squadra"] = "troia"
@@ -2336,6 +2371,115 @@ func _verifiche_scenario() -> bool:
 				st["fine_motivo"] = "sette_meraviglie"
 				_classifica_finale()
 	return st["fine"]
+
+## Fase degli Stati minori (Annibale, regola speciale 3): disposizione della Macedonia ed eventuale rivolta di Siracusa
+func _p_stati_minori(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	match f["pc"]:
+		0:
+			v["chi_m"] = "mac"
+			f["pc"] = 1
+		1:
+			var pool: Array = st.get("pool_minori", ["bianco", "nero", "nero", "giallo", "giallo"])
+			var disco: String = pool[casuale(pool.size())]
+			if v["chi_m"] == "mac" and st.get("prossimo_nero", false):
+				disco = "nero"   # Impero mesopotamico come «Gli Stati greci attaccano»
+				st["prossimo_nero"] = false
+			log_ev("log_stati_minori", [v["chi_m"], disco])
+			v["disco"] = disco
+			if disco == "giallo" and st["civ"].has("roma") and st["civ"]["roma"]["attiva"]:
+				var opz := []
+				if int(st["civ"]["roma"]["tesoro"]) > 0:
+					opz.append("talento")
+				if not st["civ"]["roma"]["mano"].is_empty():
+					opz.append("carta")
+				opz.append("no")
+				f["pc"] = 2
+				chiedi("roma", "opzione", opz, "giallo", "msg_stati_minori_giallo", [v["chi_m"]])
+				return
+			f["pc"] = 4
+		2:
+			match str(v["giallo"]):
+				"talento":
+					st["civ"]["roma"]["tesoro"] -= 1
+					v["disco"] = "bianco"
+					f["pc"] = 4
+				"carta":
+					f["pc"] = 3
+					chiedi("roma", "carta", st["civ"]["roma"]["mano"].duplicate(), "carta_g", "msg_scarta_una")
+					return
+				_:
+					v["disco"] = "nero"
+					f["pc"] = 4
+		3:
+			st["civ"]["roma"]["mano"].erase(int(v["carta_g"]))
+			scarta(int(v["carta_g"]))
+			v["disco"] = "bianco"
+			f["pc"] = 4
+		4:
+			if v["chi_m"] == "mac":
+				st["disposizione_macedonia"] = v["disco"]
+				if v["disco"] == "nero" and st.get("siracusa_cliente", false):
+					v["chi_m"] = "sir"
+					f["pc"] = 1
+					return
+			elif v["disco"] == "nero":
+				_siracusa_ribelle()
+			fine_proc(f)
+
+## La marcia di Annibale prima del primo turno (Playbook p.16): quattro carte rivelate, senza risolvere gli Eventi
+func _marcia_annibale() -> void:
+	var carte := []
+	for id in Dati.carte:
+		carte.append(id)
+	mescola(carte)
+	var tappe := [["edetani", 99], ["tarraco", 89], ["gaul", 79]]
+	for t in tappe:
+		var id: int = carte.pop_back()
+		log_ev("log_marcia", [t[0], id])
+		if id <= int(t[1]):
+			_togli(t[0], FAZ_BARB, 1)
+			_metti(t[0], "cartagine", 1, true)
+		else:
+			_metti(t[0], FAZ_BARB, 1, true)
+			return
+	var ul: int = carte.pop_back()
+	log_ev("log_marcia", ["liguria", ul])
+	if ul <= 59:
+		_metti("liguria", "cartagine", 1, true)
+	else:
+		_metti("gaul", FAZ_BARB, 1, true)
+
+## Siracusa esce dalla partita (Oro saccheggiato da Roma o dai Barbari)
+func _siracusa_esce() -> void:
+	if not st["civ"].has("fenicia"):
+		return
+	for a in st["area"].keys():
+		if n(a, "fenicia") > 0:
+			st["area"][a].erase("fenicia")
+			if st["area"][a].is_empty():
+				st["area"].erase(a)
+	st["civ"]["fenicia"]["eliminata_oro"] = true
+	st["siracusa_cliente"] = false
+	log_ev("log_siracusa_esce", [])
+
+## Siracusa si ribella: i suoi dischi diventano cartaginesi e l'Oro passa a Cartagine
+func _siracusa_ribelle() -> void:
+	for a in st["area"].keys():
+		var q := n(a, "fenicia")
+		if q > 0:
+			st["area"][a].erase("fenicia")
+			if st["area"][a].is_empty():
+				st["area"].erase(a)
+			var posto: int = min(q, int(st["civ"]["cartagine"]["riserva"]))
+			for i in posto:
+				_metti(a, "cartagine", 1, true)
+	for a in st.get("oro", {}):
+		if st["oro"][a]["civ"] == "fenicia":
+			st["oro"][a]["civ"] = "cartagine"
+	st["civ"]["fenicia"]["eliminata_oro"] = true
+	st["siracusa_cliente"] = false
+	log_ev("log_siracusa_ribelle", [])
 
 ## Alleato senza turno di una civiltà (o "")
 func alleato_di(c: String) -> String:
@@ -2875,14 +3019,16 @@ func saccheggio_oro() -> void:
 		if int(oro[a]["n"]) <= 0:
 			continue
 		var ctrl := controllore(a)
-		if ctrl == "" or ctrl == oro[a]["civ"]:
-			continue
+		if ctrl == "" or ctrl == oro[a]["civ"] or capo_di(str(oro[a]["civ"])) == ctrl:
+			continue   # nessuno saccheggia l'Oro di un proprio alleato
 		if ctrl == FAZ_BARB or e_npc(ctrl) or e_invasore(ctrl):
 			oro[a]["n"] = int(oro[a]["n"]) - 1
 			log_ev("log_oro_saccheggiato", [ctrl, a])
 			if ctrl != FAZ_BARB:
 				pv(ctrl, 4)
 				guadagna(ctrl, 1)
+			if _regole("annibale") and oro[a]["civ"] == "fenicia" and (ctrl == "roma" or ctrl == FAZ_BARB):
+				_siracusa_esce()
 			if (_regole("alessandro") or _regole("dario")) and oro[a]["civ"] == "micene" and not st["fine"]:
 				var idr := pesca_una()
 				if idr != 0:

@@ -13,8 +13,11 @@ func _init():
 				ia[p] = Npc.new(p + 1) if cfg["giocatori"][p]["tipo"] == "bot" else IA.new("facile", "bilanciata", p + 1)
 			var e := m.rispondi(ia[p].decidi(m))
 			if e != "":
-				print("ERR ", e); break
-		var blu := m.dischi_mappa("fenicia") if m.st["civ"].has("fenicia") else -1
-		print(seme, " ", m.st["fine_motivo"], " E", m.st["epoca"], "T", m.st["turno"], " ", m.risultato_squadre(), " blu=", blu, " egizi=", m.dischi_mappa("egitto"), " inv=", m.invarianti())
+				print("ERR ", e, m.st["attesa"]); break
+		var ev := {}
+		for e in m.st["registro"]:
+			if e["k"] in ["log_marcia", "log_stati_minori", "log_siracusa_esce", "log_siracusa_ribelle", "log_proroga", "log_oro_saccheggiato"]:
+				ev[e["k"]] = ev.get(e["k"], 0) + 1
+		print(seme, " ", m.st["fine_motivo"], " E", m.st["epoca"], "T", m.st["turno"], " ", m.risultato_squadre(), " mac=", m.dischi_mappa("micene"), " ", ev, " inv=", m.invarianti())
 		m.libera()
 	quit()
