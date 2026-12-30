@@ -249,6 +249,8 @@ func _schiera(m: Motore, c: String, a: Dictionary, rimasti: int):
 
 ## Rango di un'area: priorità più bassa soddisfatta + frazione di spareggio («usa la testa»)
 func _rango(m: Motore, c: String, ar: String, rimasti: int, casa: String, mie_merav: Array, dcasa: Dictionary) -> float:
+	if m._regole("dio_re") and (c == "troia" or c == "minosse"):
+		return _rango_dio_re(m, c, ar, rimasti, casa, mie_merav, dcasa)
 	if m.persiani_divisi() and (c == "egitto" or c == "fenicia"):
 		return _rango_persiano(m, c, ar, rimasti, casa, mie_merav, dcasa)
 	return _rango_base(m, c, ar, rimasti, casa, mie_merav, dcasa)
@@ -315,6 +317,51 @@ func _rango_persiano(m: Motore, c: String, ar: String, rimasti: int, casa: Strin
 	var r := _rango_base(m, c, ar, rimasti, casa, mie_merav, dcasa)
 	# a parità i Persiani di terra preferiscono la terra, quelli del mare il mare
 	if (c == "egitto" and Dati.mare(ar)) or (c == "fenicia" and terra):
+		r += 0.004
+	return r
+
+## Dio-re d'Egitto (regola speciale 6): basi di Ittiti e Popoli del mare, preferenze terra/mare, Invasore contro Invasore
+func _rango_dio_re(m: Motore, c: String, ar: String, rimasti: int, casa: String, mie_merav: Array, dcasa: Dictionary) -> float:
+	var mine := m.n(ar, c)
+	var terra := Dati.terra(ar)
+	var mete := ["egypt"]
+	mete.append_array(m.citta_di("egitto"))
+	mete.append_array(m.citta_di("fenicia"))
+	for x in m.st.get("oro", {}):
+		if int(m.st["oro"][x]["n"]) > 0 and (m.st["oro"][x]["civ"] == "egitto" or m.st["oro"][x]["civ"] == "fenicia"):
+			mete.append(x)
+	var d := _distanze(mete)
+	var ora := 99
+	for x in m.aree_di(c):
+		ora = min(ora, int(d.get(x, 99)))
+	var qui := int(d.get(ar, 99))
+	# preferenze: Ittiti in mare (e Popoli del mare in terra) solo per avvicinarsi all'Egitto
+	if (c == "troia" and Dati.mare(ar)) or (c == "minosse" and terra and m.st["fase"] == "crescita"):
+		if qui >= ora:
+			return 99.0
+	if c == "troia":
+		if ar == "phrygia" and mine < 3:
+			return 0.1
+		if ar == "troy" and m.n("phrygia", c) >= 3 and mine < 3:
+			return 0.2
+		if terra and mine == 2 and m.fazioni(ar).size() == 1:
+			return 0.3 + float(_distanze(["phrygia"]).get(ar, 30)) / 100.0
+	else:
+		if Dati.mare(ar) and m.fazioni(ar).size() > 1 and mine < _opp_max(m, ar, c):
+			return 0.1 + float(_distanze(["minos"]).get(ar, 30)) / 100.0
+		if terra and mine >= 1 and mine < 3 and m.fazioni(ar).size() == 1:
+			return 0.3 + float(_distanze(["minos"]).get(ar, 30)) / 100.0
+	# Invasore contro Invasore e Barbari: superare di uno la pila più alta
+	var altro := "minosse" if c == "troia" else "troia"
+	if (m.n(ar, altro) > 0 or m.n(ar, Motore.FAZ_BARB) > 0) and mine <= _opp_max(m, ar, c) and mine < m.limite(ar):
+		var vicino := mine > 0
+		for b in Dati.adiacenti(ar):
+			if m.n(b, c) > 0:
+				vicino = true
+		if vicino:
+			return 0.5
+	var r := _rango_base(m, c, ar, rimasti, casa, mie_merav, dcasa)
+	if (c == "troia" and Dati.mare(ar)) or (c == "minosse" and terra):
 		r += 0.004
 	return r
 

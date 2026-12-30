@@ -27,6 +27,7 @@ const LINEE := {
 	"est_l2": ["phrygia", "lydia", "minoan_sea", "eastern_mediterranean", "libyan_sea", "marmarica"],
 	"est_l3": ["macedon", "illyria", "ionian_sea", "central_mediterranean", "bay_of_sirt", "sirt"],
 	"est_l4": ["umbria", "rome", "tyrrhenian_sea", "carthaginian_sea", "carthage", "thapsus"],
+	"dio_re": ["leptis", "gulf_of_leptis", "sea_of_sicily", "gulf_of_taranto", "ionian_sea", "laconia", "mycenae", "aegean_sea", "thracian_sea"],
 	"alessandro": ["dalmatia", "adriatic_sea", "gulf_of_taranto", "sea_of_sicily", "gulf_of_leptis", "leptis"],
 }
 

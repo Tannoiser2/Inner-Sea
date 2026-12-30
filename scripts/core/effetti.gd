@@ -2965,6 +2965,8 @@ func c103(f: Dictionary) -> void:
 
 func merav_costruibili(c: String) -> Array:
 	var r := []
+	if m._regole("dio_re") and m.e_invasore(c):
+		return r   # gli Invasori del Dio-re non costruiscono Meraviglie
 	var C: Dictionary = m.st["civ"][c]
 	var dischi_mappa: int = m.dischi_mappa(c)
 	var ha_architetto: bool = C["mano"].has(95)

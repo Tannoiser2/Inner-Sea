@@ -338,6 +338,11 @@ func piazzabile(a: String, f: String, ignora_limite := false) -> bool:
 			for g in fazioni(a):
 				if g != compagno:
 					return false   # renderebbe Contesa l'area dell'altra fazione persiana
+	var al_f := alleato_di(f) if f != FAZ_BARB else ""
+	if al_f != "" and n(a, al_f) > 0:
+		return piazzabile(a, al_f, ignora_limite)
+	if f != FAZ_BARB and st["civ"].has(f) and str(st["civ"][f].get("alleato_di", "")) != "" and n(a, f) <= 0 and st["fase"] != "preparazione":
+		return false
 	if f != FAZ_BARB:
 		if st["cilindri"].get(a, "") == "superstizione":
 			return false
@@ -398,6 +403,10 @@ func _metti(a: String, f: String, k: int = 1, ignora_limite := false) -> int:
 				break
 		if not piazzabile(a, f, ignora_limite):
 			break
+		var al_m := alleato_di(f) if f != FAZ_BARB else ""
+		if al_m != "" and n(a, al_m) > 0:
+			fatti += _metti(a, al_m, 1, ignora_limite)   # rinforzo alle Città-stato tributarie
+			continue
 		if f == FAZ_BARB:
 			st["neri"] -= 1
 		else:
@@ -470,7 +479,7 @@ func pv(c: String, k: int) -> void:
 		return
 	if k < 0:
 		danno_npc(c)
-	if st["civ"][c].get("eliminata_oro", false):
+	if st["civ"][c].get("eliminata_oro", false) or st["civ"][c].get("alleato_di", "") != "":
 		return
 	st["civ"][c]["pv"] = max(0, st["civ"][c]["pv"] + k)
 	log_ev("log_pv", [c, k])
@@ -499,6 +508,10 @@ func pesca_una() -> int:
 	return int(st["mazzo"].pop_back())
 
 func scarta(id: int) -> void:
+	if st.get("dischi_su_carte", {}).has(str(id)):
+		var cd: String = st["dischi_su_carte"][str(id)]
+		st["dischi_su_carte"].erase(str(id))
+		st["civ"][cd]["riserva"] += 1
 	# carte che restano sul tavolo di una civiltà (non si scartano mai)
 	for c in st["scenario"].get("carte_tavolo", {}):
 		if st["scenario"]["carte_tavolo"][c].has(id):
@@ -672,14 +685,27 @@ func _p_preparazione(f: Dictionary) -> void:
 			v["i"] += 1
 			f["pc"] = 1
 		3:
-			# schieramento iniziale
+			# alleati senza turno (Città-stato tributarie dell'Egitto): stesso posto della civiltà che li guida
+			for al in sc.get("alleati", {}):
+				var capo: String = sc["alleati"][al]
+				if st["civ"].has(capo) and not st["civ"].has(al):
+					_crea_civ(al, int(st["civ"][capo]["posto"]))
+					st["civ"][al]["alleato_di"] = capo
+					st["civ"][al]["npc"] = false
+					st["civ"][al]["colore"] = sc.get("colori", {}).get(al, "blu")
+			# schieramento iniziale: anche gli alleati
+			v["ordine_schier"] = st["ordine"].duplicate()
+			for al in sc.get("alleati", {}):
+				if st["civ"].has(al):
+					v["ordine_schier"].append(al)
 			v["j"] = 0
 			f["pc"] = 4
 		4:
-			if v["j"] >= st["ordine"].size():
+			var elenco_s: Array = v.get("ordine_schier", st["ordine"])
+			if v["j"] >= elenco_s.size():
 				f["pc"] = 6
 				return
-			var c: String = st["ordine"][v["j"]]
+			var c: String = elenco_s[v["j"]]
 			var schema = Scenari.schieramento(sc, c, st["ordine"].size())
 			if schema is Dictionary:
 				for a in schema:
@@ -741,6 +767,20 @@ func _p_preparazione(f: Dictionary) -> void:
 			if sc.get("senza_merav", false):
 				for w in st["merav"]:
 					st["merav"][w]["stato"] = "fuori"
+			for w in sc.get("merav_costruite", {}):
+				var d: Array = sc["merav_costruite"][w]
+				if st["merav"].has(w) and st["civ"].has(d[0]):
+					st["merav"][w]["stato"] = "costruita"
+					st["merav"][w]["civ"] = d[0]
+					st["merav"][w]["area"] = d[1]
+					st["merav"][w]["dischi"] = int(d[2])
+					st["civ"][d[0]]["riserva"] -= int(d[2])
+			st["dischi_su_carte"] = {}
+			for c in sc.get("carte_con_disco", {}):
+				if st["civ"].has(c):
+					for id in sc["carte_con_disco"][c]:
+						st["dischi_su_carte"][str(id)] = c
+						st["civ"][c]["riserva"] -= 1
 			st["oro"] = {}
 			for a in sc.get("oro", {}):
 				if not bloccata(a) and (st["civ"].has(sc["oro"][a][0]) or sc["oro"][a][0] == FAZ_BARB):
@@ -1066,8 +1106,15 @@ func aree_schieramento(c: String) -> Array:
 			if piazzabile(a, c):
 				r[a] = true
 		return r.keys()
-	for a in aree_di(c):
-		var ctrl := controlla(a, c)
+	var sorgenti: Array = aree_di(c)
+	var al_s := alleato_di(c)
+	if al_s != "":
+		for a in aree_di(al_s):
+			if not sorgenti.has(a):
+				sorgenti.append(a)
+	for a in sorgenti:
+		var chi_a := c if n(a, c) > 0 else al_s
+		var ctrl := controlla(a, chi_a)
 		var cont := contesa(a)
 		if ctrl or cont:
 			if piazzabile(a, c):
@@ -1076,7 +1123,7 @@ func aree_schieramento(c: String) -> Array:
 		if cont:
 			espande = true
 			for x in fazioni(a):
-				if x != c and n(a, x) > n(a, c):
+				if x != chi_a and n(a, x) > n(a, chi_a):
 					espande = false
 		if espande:
 			for b in Dati.adiacenti(a):
@@ -1870,6 +1917,10 @@ func _p_fase_resa(f: Dictionary) -> void:
 						if Dati.basso(a) and controlla(a, c):
 							mc += 1
 					k += mc / 3
+				if _regole("dio_re") and c == "egitto":
+					var og := _oro_dio_re(false)
+					k += og
+					guadagna(c, og)
 				if c == "fenicia" and not senza_abilita(c):
 					var mo := 0
 					for a in aree_di(c):
@@ -1962,7 +2013,7 @@ func _p_dominio(f: Dictionary) -> void:
 				if c == "":
 					continue
 				for fz in fazioni(a):
-					if fz != c and n(a, fz) > 0:
+					if fz != c and capo_di(fz) != c and n(a, fz) > 0:
 						v["voci"].append([a, fz, n(a, fz)])
 				log_ev("log_dominio", [c, a])
 			f["pc"] = 1
@@ -1976,14 +2027,17 @@ func dominatore(a: String) -> String:
 	var cand := []
 	for fz in fazioni(a):
 		if fz != FAZ_BARB and n(a, fz) > 0:
-			cand.append(fz)
+			var capo := capo_di(fz)
+			if not cand.has(capo):
+				cand.append(capo)
 	for c in cand:
 		var ok := true
 		var terre := 0
 		for b in Dati.adiacenti(a):
 			if Dati.terra(b) and not bloccata(b):
 				terre += 1
-				if not controlla(b, c):
+				var al_d := alleato_di(c)
+				if not controlla(b, c) and not (al_d != "" and controlla(b, al_d)):
 					ok = false
 					break
 		if ok and terre > 0:
@@ -2128,6 +2182,10 @@ func _p_fine_epoca(f: Dictionary) -> void:
 			var tabella = v.get("pesca_epoca", {})
 			if tabella is Dictionary and tabella.has(c):
 				quante = int(tabella[c])
+			if _regole("dio_re") and c == "egitto":
+				var ot := _oro_dio_re(false)
+				quante += ot
+				guadagna(c, ot)
 			chiama("pesca", {"civ": c, "n": quante})
 		3:
 			st["epoca"] += 1
@@ -2140,6 +2198,8 @@ func _p_fine_epoca(f: Dictionary) -> void:
 			fine_proc(f)
 
 func _punti_epoca() -> void:
+	if _regole("dio_re") and st["civ"].has("egitto"):
+		pv("egitto", _oro_dio_re(true))
 	var att := attive()
 	var maxc := -1
 	var chi_c := []
@@ -2260,7 +2320,47 @@ func _verifiche_scenario() -> bool:
 	controlla_vittoria_scenario()
 	if not st["fine"] and persiani_divisi():
 		_eliminazioni_oro()
+	if not st["fine"] and _regole("dio_re"):
+		if st["civ"].has("egitto") and dischi_mappa("egitto") == 0:
+			st["vincitore_squadra"] = "troia"
+			st["fine_motivo"] = "egitto_caduto"
+			_classifica_finale()
+		elif st["fase"] == "competizione" or st["fase"] == "resa":
+			var aree_m := 0
+			for w in st["merav"]:
+				var M: Dictionary = st["merav"][w]
+				if M["stato"] == "costruita" and n(str(M["area"]), "egitto") > 0:
+					aree_m += 1
+			if aree_m >= 7:
+				st["vincitore_squadra"] = "egitto"
+				st["fine_motivo"] = "sette_meraviglie"
+				_classifica_finale()
 	return st["fine"]
+
+## Alleato senza turno di una civiltà (o "")
+func alleato_di(c: String) -> String:
+	for al in st.get("scenario", {}).get("alleati", {}):
+		if st["scenario"]["alleati"][al] == c and st["civ"].has(al):
+			return al
+	return ""
+
+## La civiltà che guida un alleato (o la civiltà stessa)
+func capo_di(c: String) -> String:
+	if st["civ"].has(c):
+		var capo: String = str(st["civ"][c].get("alleato_di", ""))
+		if capo != "":
+			return capo
+	return c
+
+## Ori del Dio-re: con un disco tributario (oppure anche egiziano, a fine Epoca)
+func _oro_dio_re(anche_egizi: bool) -> int:
+	var k := 0
+	for a in st.get("oro", {}):
+		if int(st["oro"][a]["n"]) <= 0:
+			continue
+		if n(a, "fenicia") > 0 or (anche_egizi and n(a, "egitto") > 0):
+			k += int(st["oro"][a]["n"])
+	return k
 
 ## Scenari con l'Impero persiano diviso in Persiani di terra (Egitto) e del mare (Fenicia)
 func persiani_divisi() -> bool:
@@ -2384,6 +2484,9 @@ func invarianti() -> Array:
 		if _regole("caduta_roma") and (c == "roma" or c == "troia"):
 			segnalini = 1 + (1 if st.get("primo_tolto", {}).get(c, false) else 0)
 		var t: int = C["riserva"] + C["pronti"] + dischi_mappa(c) + segnalini
+		for idc in st.get("dischi_su_carte", {}):
+			if st["dischi_su_carte"][idc] == c:
+				t += 1
 		for k in C["invest"]:
 			t += int(C["invest"][k])
 		for w in st["merav"]:
@@ -2719,6 +2822,9 @@ func casa_di(c: String) -> String:
 
 ## Primo disco degli invasori: i Visigoti in Aquitania o Gallia, i Persiani in una delle cinque terre orientali (p.29)
 func _ingresso_invasore(c: String) -> String:
+	var fisso: String = str(st.get("scenario", {}).get("ingresso_invasori", {}).get(c, ""))
+	if fisso != "":
+		return fisso
 	var id := pesca_una()
 	if id == 0:
 		id = casuale(103) + 1
