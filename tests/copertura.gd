@@ -35,6 +35,9 @@ func _init() -> void:
 				"log_gioca", "log_evento_pescato", "log_rivela_comp":
 					var id := int(e["a"][1])
 					conta[id] = int(conta.get(id, 0)) + 1
+				"log_nega":
+					var idn := int(e["a"][1])
+					conta[idn] = int(conta.get(idn, 0)) + 1
 				"log_merav":
 					var w := int(e["a"][1])
 					merav[w] = int(merav.get(w, 0)) + 1

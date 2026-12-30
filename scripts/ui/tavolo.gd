@@ -1469,7 +1469,8 @@ func _stato_ospite(j: String) -> void:
 	var d = JSON.parse_string(j)
 	if not (d is Dictionary) or not d.has("st"):
 		return
-	var s: Dictionary = d["st"]
+	# i numeri arrivano dal JSON come decimali: epoche, turni, dischi e carte tornano interi
+	var s: Dictionary = _interi(d["st"])
 	s["registro"] = []
 	s["storia"] = []
 	s["statistiche"] = {"pv_per_turno": [], "azioni": 0}

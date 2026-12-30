@@ -24,7 +24,10 @@ func _ready() -> void:
 		impostazioni["lingua"] = par["lingua"]
 	TranslationServer.set_locale(impostazioni["lingua"])
 	Audio.avvia(self, impostazioni)
-	if par.get("prova", "") == "telefono":
+	if str(par.get("ospite", "")).length() == 4:
+		# collegamento diretto come ospite con il gioco completo: index.html?ospite=CODICE&nome=...
+		avvia_partita({"ospite": str(par["ospite"]).to_upper(), "nome": str(par.get("nome", tr("giocatore")))})
+	elif par.get("prova", "") == "telefono":
 		# prova della stanza: un posto al telefono e due IA (usata dai test automatici con ?rete=locale)
 		impostazioni["velocita"] = 2
 		avvia_partita({"scenario": "base_3", "seme": 5, "giocatori": [
