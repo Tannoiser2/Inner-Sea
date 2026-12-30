@@ -13,7 +13,13 @@ var titolo_scen: Label
 var seme_campo: LineEdit
 var avvia_btn: Button
 var avviso: Label
+var gruppo_sel: OptionButton
+var scen_sel: OptionButton
+var gruppi: Array = []
+var gruppo_attivo := ""
+var verticale := false
 const FILE := "user://ultima_preparazione.json"
+static var in_corso := {}   # scelte non ancora confermate, conservate se lo schermo cambia orientamento
 const TIPI := ["umano", "telefono", "ia", "bot", "nessuno"]
 const LIVELLI := ["facile", "normale", "difficile", "esperto"]
 
@@ -43,27 +49,59 @@ func _ready() -> void:
 	var guida := Tema.pulsante(tr("menu_regolamento"), 20)
 	guida.pressed.connect(func(): regia.mostra_regolamento("preparazione"))
 	testa.add_child(guida)
+	# il tasto per iniziare sta sempre in alto, visibile su qualsiasi schermo
+	avvia_btn = Tema.pulsante(tr("prep_inizia"), 26, 260)
+	avvia_btn.add_theme_stylebox_override("normal", Tema.scatola(Tema.ORO, Tema.BRONZO, 2, 8))
+	avvia_btn.pressed.connect(_avvia)
+	testa.add_child(avvia_btn)
 	var corpo := BoxContainer.new()
-	corpo.vertical = get_viewport_rect().size.x < 1300
+	verticale = get_viewport_rect().size.x < 1300
+	corpo.vertical = verticale
 	corpo.size_flags_vertical = SIZE_EXPAND_FILL
 	corpo.add_theme_constant_override("separation", 20)
 	v.add_child(corpo)
 	# --- scenari
 	var ps := _carta_pergamena()
-	ps.custom_minimum_size.x = 0 if corpo.vertical else (440 if get_viewport_rect().size.x < 1700 else 560)
+	ps.custom_minimum_size.x = 0 if corpo.vertical else (420 if get_viewport_rect().size.x < 1700 else 520)
+	ps.clip_contents = true
 	corpo.add_child(ps)
 	var vs := VBoxContainer.new()
 	vs.add_theme_constant_override("separation", 6)
 	ps.add_child(vs)
 	vs.add_child(Tema.titolo(tr("prep_scenario"), 28, Tema.INCHIOSTRO))
+	# gruppi di scenari: si sceglie il gruppo, poi lo scenario (così l'elenco sta sempre nello schermo)
+	for id in Scenari.ELENCO:
+		var gr: String = Scenari.ELENCO[id].get("gruppo", "")
+		if not gruppi.has(gr):
+			gruppi.append(gr)
+	gruppo_sel = OptionButton.new()
+	_stringi(gruppo_sel)
+	gruppo_sel.add_theme_font_size_override("font_size", 20)
+	for gr in gruppi:
+		gruppo_sel.add_item(tr("gruppo_" + gr))
+	gruppo_sel.item_selected.connect(func(k):
+		gruppo_attivo = gruppi[k]
+		_lista_scenari()
+		for id in Scenari.ELENCO:
+			if Scenari.ELENCO[id].get("gruppo", "") == gruppo_attivo:
+				_scegli(id)
+				break)
+	vs.add_child(gruppo_sel)
 	lista_scen = VBoxContainer.new()
 	lista_scen.add_theme_constant_override("separation", 3)
-	lista_scen.size_flags_vertical = SIZE_EXPAND_FILL
 	vs.add_child(lista_scen)
-	_lista_scenari()
+	scen_sel = OptionButton.new()
+	_stringi(scen_sel)
+	scen_sel.add_theme_font_size_override("font_size", 20)
+	scen_sel.item_selected.connect(func(k): _scegli(str(scen_sel.get_item_metadata(k))))
+	vs.add_child(scen_sel)
+	scen_sel.visible = verticale
+	lista_scen.visible = not verticale
 	# --- dettagli e posti
 	var pd := _carta_pergamena()
 	pd.size_flags_horizontal = SIZE_EXPAND_FILL
+	pd.size_flags_vertical = SIZE_EXPAND_FILL
+	pd.clip_contents = true
 	corpo.add_child(pd)
 	var vd := VBoxContainer.new()
 	vd.add_theme_constant_override("separation", 10)
@@ -74,7 +112,7 @@ func _ready() -> void:
 	vd.add_child(titolo_scen)
 	descrizione = Tema.etichetta("", 19, Tema.INCHIOSTRO)
 	descrizione.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	descrizione.custom_minimum_size.x = 400
+	descrizione.custom_minimum_size.x = 200
 	vd.add_child(descrizione)
 	vd.add_child(HSeparator.new())
 	vd.add_child(Tema.titolo(tr("prep_posti"), 26, Tema.INCHIOSTRO))
@@ -94,17 +132,30 @@ func _ready() -> void:
 	piede.add_child(Tema.etichetta(tr("prep_seme"), 19, Tema.INCHIOSTRO))
 	seme_campo = LineEdit.new()
 	seme_campo.placeholder_text = tr("prep_seme_casuale")
-	seme_campo.custom_minimum_size.x = 200
+	seme_campo.custom_minimum_size.x = 160
 	piede.add_child(seme_campo)
 	avviso = Tema.etichetta("", 18, Tema.ROSSO_ALLARME)
-	avviso.size_flags_horizontal = SIZE_EXPAND_FILL
+	avviso.custom_minimum_size.x = 200
 	avviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	piede.add_child(avviso)
-	avvia_btn = Tema.pulsante(tr("prep_inizia"), 28, 300)
-	avvia_btn.add_theme_stylebox_override("normal", Tema.scatola(Tema.ORO, Tema.BRONZO, 2, 8))
-	avvia_btn.pressed.connect(_avvia)
-	piede.add_child(avvia_btn)
+	vd.add_child(avviso)
+	gruppo_attivo = Scenari.ELENCO[scenario].get("gruppo", gruppi[0])
+	gruppo_sel.selected = gruppi.find(gruppo_attivo)
+	_lista_scenari()
 	_scegli(scenario)
+	get_viewport().size_changed.connect(_ridimensionato)
+
+func _ridimensionato() -> void:
+	if is_inside_tree() and regia.corrente == self and (get_viewport_rect().size.x < 1300) != verticale:
+		in_corso = {"scenario": scenario, "posti": posti}
+		regia.call_deferred("mostra_preparazione")
+
+## Menu a tendina che non si allarga fino alla voce più lunga (testo tagliato con i puntini)
+func _stringi(o: OptionButton) -> void:
+	o.fit_to_longest_item = false
+	o.clip_text = true
+	o.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	o.size_flags_horizontal = SIZE_EXPAND_FILL
+	o.custom_minimum_size.x = 0
 
 func _carta_pergamena() -> PanelContainer:
 	var p := PanelContainer.new()
@@ -112,15 +163,34 @@ func _carta_pergamena() -> PanelContainer:
 	return p
 
 func _lista_scenari() -> void:
-	var gruppo := ""
+	for c in lista_scen.get_children():
+		lista_scen.remove_child(c)
+		c.queue_free()
+	scen_sel.clear()
+	# se tutti gli scenari del gruppo cominciano con lo stesso nome («La caduta di Roma I · ...») nell'elenco lo si toglie
+	var ids := []
 	for id in Scenari.ELENCO:
+		if Scenari.ELENCO[id].get("gruppo", "") == gruppo_attivo:
+			ids.append(id)
+	var prefisso := ""
+	if ids.size() > 1:
+		var t0: String = tr(Scenari.ELENCO[ids[0]]["titolo"])
+		if t0.contains(" · "):
+			prefisso = t0.substr(0, t0.find(" · ") + 3)
+			for id in ids:
+				if not tr(Scenari.ELENCO[id]["titolo"]).begins_with(prefisso):
+					prefisso = ""
+	for id in ids:
 		var sc: Dictionary = Scenari.ELENCO[id]
-		if sc.get("gruppo", "") != gruppo:
-			gruppo = sc.get("gruppo", "")
-			var g := Tema.etichetta(tr("gruppo_" + gruppo).to_upper(), 16, Tema.BRONZO, true)
-			lista_scen.add_child(g)
+		var tit: String = tr(sc["titolo"]).trim_prefix(prefisso)
+		scen_sel.add_item("%s  (%s)" % [tit, _giocatori_testo(sc)])
+		scen_sel.set_item_metadata(scen_sel.item_count - 1, id)
 		var b := Button.new()
-		b.text = "%s  (%s)" % [tr(sc["titolo"]), _giocatori_testo(sc)]
+		b.text = "%s  (%s)" % [tit, _giocatori_testo(sc)]
+		b.tooltip_text = b.text
+		b.clip_text = true
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		b.custom_minimum_size.x = 0
 		b.toggle_mode = true
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.add_theme_font_size_override("font_size", 18)
@@ -138,6 +208,9 @@ func _scegli(id: String) -> void:
 	for b in lista_scen.get_children():
 		if b is Button:
 			b.button_pressed = b.get_meta("id") == id
+	for k in scen_sel.item_count:
+		if str(scen_sel.get_item_metadata(k)) == id:
+			scen_sel.selected = k
 	var sc: Dictionary = Scenari.ELENCO[id]
 	titolo_scen.text = tr(sc["titolo"])
 	descrizione.text = tr(sc["titolo"] + "_desc")
@@ -203,64 +276,79 @@ func _riga_posto(i: int) -> Control:
 
 func _riga_posto_vera(i: int) -> Control:
 	var p: Dictionary = posti[i]
-	var h := HFlowContainer.new()
-	h.add_theme_constant_override("h_separation", 10)
-	h.add_theme_constant_override("v_separation", 6)
+	# due righe a larghezza piena: nome e tipo sopra, forza/carattere, colore e civiltà sotto
+	var blocco := VBoxContainer.new()
+	blocco.add_theme_constant_override("separation", 4)
+	var r1 := HBoxContainer.new()
+	r1.add_theme_constant_override("separation", 8)
+	blocco.add_child(r1)
+	var r2 := HBoxContainer.new()
+	r2.add_theme_constant_override("separation", 8)
+	blocco.add_child(r2)
 	var colore := ColorRect.new()
 	colore.color = Dati.COLORE_RGB[p["colore"]]
-	colore.custom_minimum_size = Vector2(28, 40)
-	h.add_child(colore)
+	colore.custom_minimum_size = Vector2(22, 36)
+	r1.add_child(colore)
 	var nome := LineEdit.new()
 	nome.text = p["nome"]
-	nome.max_length = 16
-	nome.custom_minimum_size.x = 210
+	nome.max_length = 28
+	nome.custom_minimum_size.x = 120
+	nome.size_flags_horizontal = SIZE_EXPAND_FILL
+	nome.size_flags_stretch_ratio = 1.4
 	nome.text_changed.connect(func(t): p["nome"] = t)
-	h.add_child(nome)
+	r1.add_child(nome)
 	var tipo := OptionButton.new()
+	_stringi(tipo)
 	for t in TIPI:
 		tipo.add_item(tr("posto_" + t))
 	tipo.selected = TIPI.find(p["tipo"])
-	tipo.custom_minimum_size.x = 170
 	tipo.item_selected.connect(func(k):
 		p["tipo"] = TIPI[k]
 		_posti())
-	h.add_child(tipo)
+	r1.add_child(tipo)
+	var rientro := Control.new()
+	rientro.custom_minimum_size.x = 22
+	r2.add_child(rientro)
 	if p["tipo"] == "ia":
 		var liv := OptionButton.new()
+		_stringi(liv)
 		for l in LIVELLI:
 			liv.add_item(tr("livello_" + l))
 		liv.selected = LIVELLI.find(p["livello"])
-		liv.custom_minimum_size.x = 150
 		liv.item_selected.connect(func(k): p["livello"] = LIVELLI[k])
-		h.add_child(liv)
+		r2.add_child(liv)
 		var pers := OptionButton.new()
+		_stringi(pers)
 		for x in IA.PERSONALITA:
 			pers.add_item(tr("pers_" + x))
 		pers.selected = IA.PERSONALITA.find(p["personalita"])
-		pers.custom_minimum_size.x = 170
 		pers.item_selected.connect(func(k): p["personalita"] = IA.PERSONALITA[k])
-		h.add_child(pers)
+		r2.add_child(pers)
 	var col := OptionButton.new()
+	_stringi(col)
 	for c in Dati.COLORI.slice(0, 6):
 		col.add_item(tr("colore_" + c))
 	col.selected = Dati.COLORI.find(p["colore"])
 	col.item_selected.connect(func(k):
 		p["colore"] = Dati.COLORI[k]
 		colore.color = Dati.COLORE_RGB[p["colore"]])
-	h.add_child(col)
+	r2.add_child(col)
 	var civ := OptionButton.new()
+	_stringi(civ)
 	civ.add_item(tr("civ_in_partita"))
 	var elenco := _civ_scenario()
+	var nomi_sc: Dictionary = Scenari.ELENCO[scenario].get("nomi", {})
 	for c in elenco:
-		civ.add_item(tr("civ_" + c))
+		civ.add_item(tr(nomi_sc[c]) if nomi_sc.has(c) else tr("civ_" + c))
 	civ.selected = elenco.find(p["civ"]) + 1
 	civ.item_selected.connect(func(k): p["civ"] = "" if k == 0 else elenco[k - 1])
-	h.add_child(civ)
+	r2.add_child(civ)
 	if p["tipo"] == "nessuno":
-		for c in h.get_children():
-			if c != tipo:
-				c.modulate.a = 0.45
-	return h
+		for row in [r1, r2]:
+			for c in row.get_children():
+				if c != tipo:
+					c.modulate.a = 0.45
+	return blocco
 
 func _avvia() -> void:
 	var attivi := []
@@ -295,6 +383,11 @@ func _avvia() -> void:
 	regia.avvia_partita(cfg)
 
 func _ricorda() -> void:
+	if not in_corso.is_empty():
+		scenario = in_corso["scenario"]
+		posti = in_corso["posti"]
+		in_corso = {}
+		return
 	if FileAccess.file_exists(FILE):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(FILE))
 		if d is Dictionary and Scenari.ELENCO.has(d.get("scenario", "")):
