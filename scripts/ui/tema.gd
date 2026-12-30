@@ -171,3 +171,28 @@ static func emblema(c: String) -> Texture2D:
 	if ResourceLoader.exists(p):
 		return load(p)
 	return null
+
+
+## Fa stare una finestra centrata nello schermo: se è più grande della parte visibile la rimpicciolisce
+## (resta centrata e tutti i tasti restano raggiungibili, senza barre di scorrimento)
+static func adatta(p: Control, margine := 16.0) -> void:
+	var f := func():
+		if not is_instance_valid(p) or not p.is_inside_tree():
+			return
+		var vp := p.get_viewport_rect().size
+		var dim := p.size
+		if dim.x <= 0 or dim.y <= 0:
+			return
+		var k: float = min(1.0, (vp.x - 2.0 * margine) / dim.x, (vp.y - 2.0 * margine) / dim.y)
+		p.pivot_offset = dim / 2.0
+		p.scale = Vector2(k, k)
+	p.resized.connect(f)
+	if p.is_inside_tree():
+		p.get_viewport().size_changed.connect(f)
+	else:
+		p.tree_entered.connect(func(): p.get_viewport().size_changed.connect(f), CONNECT_ONE_SHOT)
+	f.call_deferred()
+
+## Larghezza di una finestra limitata alla parte visibile
+static func larghezza(c: Control, voluta: float, margine := 40.0) -> float:
+	return min(voluta, c.get_viewport_rect().size.x - margine)

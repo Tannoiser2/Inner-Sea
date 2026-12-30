@@ -20,6 +20,7 @@ func _ready() -> void:
 	p.grow_vertical = GROW_DIRECTION_BOTH
 	p.custom_minimum_size = Vector2(minf(1500.0, get_viewport_rect().size.x - 40.0), 0)
 	add_child(p)
+	Tema.adatta(p)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 14)
 	p.add_child(v)

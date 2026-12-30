@@ -294,6 +294,10 @@ func _disposizione() -> void:
 	pannello_prompt.custom_minimum_size.x = 0 if verticale else (560 if size.x < 1700 else 640)
 	prompt_testo.custom_minimum_size.x = (size.x - 60) if verticale else pannello_prompt.custom_minimum_size.x - 40
 	pannello_basso.custom_minimum_size.y = 560 if verticale else 290
+	if verticale and mappa != null and mappa.tex != null:
+		# schermo verticale: la mappa intera occupa solo l'altezza che le serve, il resto va a carte e decisioni
+		var alto_mappa: float = size.x * float(mappa.tex.get_height()) / float(mappa.tex.get_width()) + 24.0
+		pannello_basso.custom_minimum_size.y = max(560.0, size.y - 100.0 - alto_mappa)
 	pannello_prompt.size_flags_vertical = SIZE_SHRINK_BEGIN if verticale else SIZE_FILL
 	opzioni_scorri.custom_minimum_size.y = 120 if verticale else 0
 	colonna_mano.size_flags_vertical = SIZE_EXPAND_FILL
@@ -1088,11 +1092,12 @@ func _finestra(titolo_: String, larg := 1400.0) -> VBoxContainer:
 	overlay.mouse_filter = MOUSE_FILTER_STOP
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", Tema.scatola(Tema.PERGAMENA, Tema.BRONZO, 3, 10, 14, 24))
-	p.custom_minimum_size.x = larg
+	p.custom_minimum_size.x = Tema.larghezza(self, larg)
 	p.set_anchors_preset(PRESET_CENTER)
 	p.grow_horizontal = GROW_DIRECTION_BOTH
 	p.grow_vertical = GROW_DIRECTION_BOTH
 	fondo.add_child(p)
+	Tema.adatta(p)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
 	p.add_child(v)

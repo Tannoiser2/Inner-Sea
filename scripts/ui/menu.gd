@@ -4,6 +4,7 @@ extends Control
 
 var regia
 var colonna: VBoxContainer
+var compatto := false
 var pannello: Control
 
 func _init(r) -> void:
@@ -11,24 +12,27 @@ func _init(r) -> void:
 
 func _ready() -> void:
 	Main.sfondo(self, 0.5)
+	# poca altezza (finestra bassa o testo ingrandito): tasti e titolo più compatti, così il menu sta tutto nello schermo
+	var n_voci := 8 if not regia.partita_salvata().is_empty() else 7
+	compatto = get_viewport_rect().size.y < 280.0 + n_voci * 70.0 + 80.0
 	var h := HBoxContainer.new()
 	h.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	h.add_theme_constant_override("separation", 0)
 	add_child(h)
 	var sinistra := PanelContainer.new()
-	sinistra.add_theme_stylebox_override("panel", Tema.scatola(Color(0.06, 0.11, 0.16, 0.86), Tema.BRONZO, 0, 0, 0, 40))
+	sinistra.add_theme_stylebox_override("panel", Tema.scatola(Color(0.06, 0.11, 0.16, 0.86), Tema.BRONZO, 0, 0, 0, 24 if compatto else 40))
 	sinistra.custom_minimum_size.x = 620 if get_viewport_rect().size.x >= 1300 else get_viewport_rect().size.x
 	h.add_child(sinistra)
 	colonna = VBoxContainer.new()
 	colonna.alignment = BoxContainer.ALIGNMENT_CENTER
-	colonna.add_theme_constant_override("separation", 14)
+	colonna.add_theme_constant_override("separation", 8 if compatto else 14)
 	sinistra.add_child(colonna)
-	var t := Tema.titolo("Ancient Civilizations\nof the Inner Sea", 46)
+	var t := Tema.titolo("Ancient Civilizations\nof the Inner Sea", 34 if compatto else 46)
 	colonna.add_child(t)
 	var s := Tema.etichetta(tr("sottotitolo"), 22, Tema.PERGAMENA_SCURA)
 	colonna.add_child(s)
 	var spazio := Control.new()
-	spazio.custom_minimum_size.y = 24
+	spazio.custom_minimum_size.y = 8 if compatto else 24
 	colonna.add_child(spazio)
 	var salvata: Dictionary = regia.partita_salvata()
 	if not salvata.is_empty():
@@ -63,8 +67,8 @@ func _ridimensionato() -> void:
 		regia.call_deferred("mostra_menu")
 
 func _voce(testo: String, azione: Callable, principale := false) -> void:
-	var b := Tema.pulsante(testo, 28 if principale else 24, 480)
-	b.custom_minimum_size.y = 64 if principale else 54
+	var b := Tema.pulsante(testo, (24 if principale else 20) if compatto else (28 if principale else 24), 480)
+	b.custom_minimum_size.y = (50 if principale else 42) if compatto else (64 if principale else 54)
 	if principale:
 		b.add_theme_stylebox_override("normal", Tema.scatola(Tema.ORO, Tema.BRONZO, 2, 8))
 	b.pressed.connect(func():
@@ -115,6 +119,7 @@ func _riquadro(titolo_: String) -> VBoxContainer:
 		add_child(sovrapposto)
 	else:
 		pannello.add_child(p)
+	Tema.adatta(p)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 14)
 	p.add_child(v)

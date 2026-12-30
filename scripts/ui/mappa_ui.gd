@@ -90,9 +90,8 @@ var mosso_da_utente := false
 func _adatta() -> void:
 	if size.x < 10 or tex == null:
 		return
+	# la mappa intera sta sempre nello spazio a disposizione (poi si ingrandisce con la rotella o pizzicando)
 	var s: float = min(size.x / tex.get_width(), size.y / tex.get_height())
-	if size.y > tex.get_height() * s * 1.25:
-		s = min(size.y / tex.get_height() * 0.92, s * 2.2)
 	if not _adattata or not mosso_da_utente or scala < s:
 		scala = s
 		spost = (size - Vector2(tex.get_size()) * scala) * 0.5
