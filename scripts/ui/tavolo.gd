@@ -994,9 +994,9 @@ func _mano(c: String, attive: Array = [], azione: Callable = Callable(), merav: 
 		# fascia scura dietro la scritta, per coprire le parole stampate sul dorso
 		var fascia := StyleBoxFlat.new()
 		fascia.bg_color = Color(0.06, 0.1, 0.14, 0.82)
-		fascia.content_margin_top = dim.y * 0.32
-		fascia.content_margin_bottom = dim.y * 0.32
 		et.add_theme_stylebox_override("normal", fascia)
+		et.anchor_top = 0.36
+		et.anchor_bottom = 0.64
 		k.add_child(et)
 		mano_box.add_child(k)
 	if not C["invest"].is_empty():
