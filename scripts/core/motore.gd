@@ -539,7 +539,15 @@ func _p_preparazione(f: Dictionary) -> void:
 				return
 			var posto: int = v["ordine_posti"][v["i"]]
 			var scelta: String = st["posti"][posto].get("civ", "")
+			var riservate: Array = v["prese"].duplicate()
+			for q in st["posti"].size():
+				var cq: String = st["posti"][q].get("civ", "")
+				if q != posto and cq != "" and not riservate.has(cq):
+					riservate.append(cq)
 			var disponibili := Scenari.civilta_disponibili(sc, v["prese"])
+			var libere := Scenari.civilta_disponibili(sc, riservate)
+			if scelta == "" and libere.size() > 0:
+				disponibili = libere
 			if scelta != "" and disponibili.has(scelta):
 				v["civ_scelta"] = scelta
 				f["pc"] = 2
@@ -1958,7 +1966,14 @@ func controlla_vittoria_scenario() -> void:
 		if tutte:
 			st["fine_motivo"] = "patria_conquistata"
 			_classifica_finale()
-			st["classifica"].sort_custom(func(p, q): return p["civ"] == c)
+			var vinc := []
+			var resto := []
+			for d in st["classifica"]:
+				if d["civ"] == c:
+					vinc.append(d)
+				else:
+					resto.append(d)
+			st["classifica"] = vinc + resto
 			return
 
 # =====================================================================================

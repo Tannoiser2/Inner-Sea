@@ -1,0 +1,117 @@
+class_name Main
+## Regia delle schermate: avvio, menu, preparazione della partita, tavolo, regolamento, enciclopedia.
+extends Control
+
+var rete: Rete
+var corrente: Control
+var impostazioni := {"lingua": "it", "velocita": 1, "testo": 1.0, "volume": 0.7, "musica": 0.5, "effetti": 0.8, "animazioni": true}
+const FILE_IMPOSTAZIONI := "user://impostazioni.json"
+const FILE_PARTITA := "user://partita.json"
+
+func _ready() -> void:
+	Dati.carica()
+	Tema.carica()
+	theme = Tema.tema()
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_carica_impostazioni()
+	rete = Rete.new()
+	rete.name = "Rete"
+	add_child(rete)
+	var par := rete.parametri()
+	if par.has("lingua"):
+		impostazioni["lingua"] = par["lingua"]
+	TranslationServer.set_locale(impostazioni["lingua"])
+	Audio.avvia(self, impostazioni)
+	if OS.get_cmdline_user_args().has("--senza-avvio"):
+		mostra_menu()
+	else:
+		mostra(Avvio.new(self))
+
+func _carica_impostazioni() -> void:
+	if FileAccess.file_exists(FILE_IMPOSTAZIONI):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(FILE_IMPOSTAZIONI))
+		if d is Dictionary:
+			impostazioni.merge(d, true)
+
+func salva_impostazioni() -> void:
+	var fa := FileAccess.open(FILE_IMPOSTAZIONI, FileAccess.WRITE)
+	if fa:
+		fa.store_string(JSON.stringify(impostazioni))
+	TranslationServer.set_locale(impostazioni["lingua"])
+	Audio.applica(impostazioni)
+
+func mostra(c: Control) -> void:
+	if corrente:
+		corrente.queue_free()
+	corrente = c
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(c)
+
+func mostra_menu() -> void:
+	mostra(Menu.new(self))
+
+func mostra_preparazione() -> void:
+	mostra(Preparazione.new(self))
+
+func avvia_partita(cfg: Dictionary, salvata: Dictionary = {}) -> void:
+	var t := Tavolo.new(self, cfg, salvata)
+	mostra(t)
+
+func mostra_regolamento(capitolo := "") -> void:
+	var r := Regolamento.new(self, capitolo)
+	add_child(r)
+	r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+func mostra_enciclopedia() -> void:
+	var e := Enciclopedia.new(self)
+	add_child(e)
+	e.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+func partita_salvata() -> Dictionary:
+	var testo := ""
+	if rete.web:
+		testo = rete.carica("innersea_partita")
+	elif FileAccess.file_exists(FILE_PARTITA):
+		testo = FileAccess.get_file_as_string(FILE_PARTITA)
+	if testo == "":
+		return {}
+	var d = JSON.parse_string(testo)
+	return d if d is Dictionary and d.has("motore") else {}
+
+func salva_partita(d: Dictionary) -> void:
+	var testo := JSON.stringify(d)
+	if rete.web:
+		rete.salva("innersea_partita", testo)
+	else:
+		var fa := FileAccess.open(FILE_PARTITA, FileAccess.WRITE)
+		if fa:
+			fa.store_string(testo)
+
+func cancella_partita() -> void:
+	if rete.web:
+		rete.salva("innersea_partita", "")
+	elif FileAccess.file_exists(FILE_PARTITA):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(FILE_PARTITA))
+
+func torna_ludoteca() -> void:
+	if rete.web:
+		JavaScriptBridge.eval("location.href = (document.referrer && document.referrer.indexOf(location.host) < 0) ? document.referrer : (location.hostname.indexOf('ludoteca-digitale') >= 0 ? 'https://ludoteca-digitale.com/' : 'https://tannoiser2.github.io/');")
+	else:
+		OS.shell_open("https://tannoiser2.github.io/")
+
+## Sfondo comune delle schermate: il Mare Interno scurito, con una lenta deriva
+static func sfondo(padre: Control, scuro := 0.55) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = load("res://assets/boards/mappa.webp")
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	t.modulate = Color(1, 1, 1).darkened(scuro)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	padre.add_child(t)
+	var v := ColorRect.new()
+	v.color = Color(0.03, 0.07, 0.11, 0.35)
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	padre.add_child(v)
+	return t
