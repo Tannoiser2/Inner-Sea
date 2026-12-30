@@ -20,5 +20,6 @@ Matrice di tracciabilità: regola (codici di [RULES_SPEC.md](RULES_SPEC.md)) →
 | Abilità delle 10 civiltà | implementate | Sim |
 | Scenari storici: regole speciali | parziali | vedi KNOWN_ISSUES |
 | Solitario: BOT (priorità, categorie, nemici, pace, rivale) | implementato | Sim BOT contro IA, 0 errori |
+| La caduta di Roma I (7 versioni) | implementata in parte (vedi KNOWN_ISSUES) | Sim 7 versioni, 0 errori; schermate |
 | La caduta di Roma II (I, II, III) | implementata in parte (vedi KNOWN_ISSUES) | Sim 3 versioni, 0 errori |
 | Altri scenari nominati, creazione di scenari | non implementati | KNOWN_ISSUES, NEXT_STEPS |

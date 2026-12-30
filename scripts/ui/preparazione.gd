@@ -69,6 +69,8 @@ func _ready() -> void:
 	vd.add_theme_constant_override("separation", 10)
 	pd.add_child(vd)
 	titolo_scen = Tema.titolo("", 30, Tema.INCHIOSTRO)
+	titolo_scen.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	titolo_scen.custom_minimum_size.x = 200
 	vd.add_child(titolo_scen)
 	descrizione = Tema.etichetta("", 19, Tema.INCHIOSTRO)
 	descrizione.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -150,6 +152,8 @@ func _scegli(id: String) -> void:
 			posti[i]["civ"] = d[0]
 			posti[i]["tipo"] = d[1]
 			posti[i]["nome"] = tr(d[2])
+			if sc.has("colori") and sc["colori"].has(d[0]):
+				posti[i]["colore"] = sc["colori"][d[0]]
 	_posti()
 
 func _ridimensiona(n: int) -> void:

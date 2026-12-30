@@ -7,6 +7,13 @@ static func cfg_ia(scenario: String, n: int, livelli: Array, seme: int) -> Dicti
 	for i in n:
 		giocatori.append({"nome": "IA %d" % (i + 1), "tipo": "bot" if livelli[i % livelli.size()] == "bot" else "ia", "livello": livelli[i % livelli.size()],
 			"personalita": IA.PERSONALITA[i % IA.PERSONALITA.size()], "colore": Dati.COLORI[i]})
+	# scenari con civiltà e colori stabiliti dal Playbook
+	var sc: Dictionary = Scenari.ELENCO.get(scenario, {})
+	if sc.has("posti") and sc.has("colori"):
+		for i in min(n, sc["posti"].size()):
+			var c: String = sc["posti"][i][0]
+			if sc["colori"].has(c):
+				giocatori[i]["colore"] = sc["colori"][c]
 	return {"scenario": scenario, "giocatori": giocatori, "seme": seme}
 
 ## Gioca una partita completa. Ritorna un riassunto.

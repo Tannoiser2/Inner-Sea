@@ -79,3 +79,5 @@ Partite reali eseguite con `tests/simula.gd`, BOT nel posto 1 e IA Facile negli 
 | caduta_roma_2_i | 4 + 10 + 6 | 0 (dopo la correzione delle invarianti) |
 | caduta_roma_2_ii | 4 + 10 + 6 | 0 |
 | caduta_roma_2_iii | 4 + 10 + 6 | 0 |
+| caduta_roma_1_* (7 versioni, IA Facile) | 4 ciascuna + 5 su 4 versioni | 0 |
+| regressione dopo le modifiche (base_4, tre_est, caduta_roma_2_i) | 5 ciascuna | 0 |

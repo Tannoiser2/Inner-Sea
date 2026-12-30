@@ -18,7 +18,7 @@ func _ready() -> void:
 	p.set_anchors_preset(PRESET_CENTER)
 	p.grow_horizontal = GROW_DIRECTION_BOTH
 	p.grow_vertical = GROW_DIRECTION_BOTH
-	p.custom_minimum_size = Vector2(1500, 0)
+	p.custom_minimum_size = Vector2(minf(1500.0, get_viewport_rect().size.x - 40.0), 0)
 	add_child(p)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 14)
@@ -27,9 +27,13 @@ func _ready() -> void:
 	var cl: Array = st["classifica"]
 	var vincitore: String = str(cl[0]["civ"]) if cl.size() > 0 else ""
 	var sq0: Array = tav.m.risultato_squadre()
+	var testo_t: String = tr("fine_vince") % [Testi.civ(vincitore), tav.nome_posto(int(st["civ"][vincitore]["posto"]))] if vincitore != "" else tr("tav_fine")
 	if sq0.size() >= 2:
-		vincitore = str(sq0[0]["civ"][0])
-	var t := Tema.titolo(tr("fine_vince") % [Testi.civ(vincitore), tav.nome_posto(int(st["civ"][vincitore]["posto"]))] if vincitore != "" else tr("tav_fine"), 44, Tema.TERRACOTTA)
+		# vince la squadra (o il giocatore) con più punti: si mostra il nome del giocatore che la guida
+		var c0: String = str(sq0[0]["civ"][0])
+		testo_t = tr("fine_vince_squadra") % tav.nome_posto(int(st["civ"][c0]["posto"]))
+	var t := Tema.titolo(testo_t, 44, Tema.TERRACOTTA)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
 	var h := HBoxContainer.new()
@@ -62,14 +66,16 @@ func _ready() -> void:
 	h.add_child(g)
 	var squadre: Array = tav.m.risultato_squadre()
 	if squadre.size() >= 2:
-		var nomi_sq := []
+		var parti_sq := []
 		for sq in squadre:
-			var parti := []
+			var nomi_c := []
 			for c in sq["civ"]:
-				parti.append(Testi.civ(c))
-			nomi_sq.append(" e ".join(parti))
-		var ts := Tema.titolo(tr("fine_squadre") % [nomi_sq[0], squadre[0]["pv"], nomi_sq[1], squadre[1]["pv"]], 28, Tema.INCHIOSTRO)
+				nomi_c.append(Testi.civ(c))
+			parti_sq.append("%s %d PV" % [" e ".join(nomi_c), sq["pv"]])
+		var ts := Tema.titolo(tr("fine_squadre_elenco") % "  ·  ".join(parti_sq), 26, Tema.INCHIOSTRO)
 		ts.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		ts.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ts.custom_minimum_size.x = 600
 		v.add_child(ts)
 		v.move_child(ts, 1)
 	var motivo := Tema.etichetta(tr("fine_motivo_" + str(st.get("fine_motivo", ""))) if str(st.get("fine_motivo", "")) != "" else "", 17, Tema.BRONZO)

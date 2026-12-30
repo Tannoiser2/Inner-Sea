@@ -554,6 +554,10 @@ func _decisione() -> void:
 	var umani := _umani_locali()
 	if locale:
 		var solitario: bool = m.st["scenario"].get("gruppo", "") == "solitario"
+		# lo stesso giocatore guida più fazioni (stesso nome nei posti): niente sipario fra le sue mani
+		if umano_visibile != "" and int(umano_visibile) < cfg["giocatori"].size() and posto < cfg["giocatori"].size():
+			if str(cfg["giocatori"][int(umano_visibile)].get("nome", "a")) == str(cfg["giocatori"][posto].get("nome", "b")):
+				solitario = true
 		if umani.size() > 1 and not solitario and modalita != "ospite" and umano_visibile != str(posto) and int(a["id"]) != id_mostrato:
 			_abbassa_sipario(posto)
 			return

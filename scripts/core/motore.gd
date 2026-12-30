@@ -671,7 +671,7 @@ func _p_preparazione(f: Dictionary) -> void:
 				if not bloccata(a) and st["civ"].has(sc["oro"][a][0]):
 					st["oro"][a] = {"civ": sc["oro"][a][0], "n": int(sc["oro"][a][1])}
 			st["primo_tolto"] = {}
-			if st["scenario"].get("gruppo", "") == "storico" or st["scenario"].get("gruppo", "") == "solitario":
+			if ["storico", "solitario", "caduta_roma_1"].has(st["scenario"].get("gruppo", "")):
 				for c in st["civ"]:
 					if e_npc(c):
 						for x in st["civ"]:
@@ -686,6 +686,8 @@ func _crea_civ(c: String, posto: int) -> void:
 	if sc.get("regole", "") == "caduta_roma" and (c == "roma" or c == "troia"):
 		dischi += 1   # nessun segnapunti all'inizio: il primo disco tolto ci andrà (regola speciale 3b)
 	var colore: String = st["posti"][posto].get("colore", Dati.COLORI[posto % 6])
+	if not st["posti"][posto].has("colore") and st["scenario"].get("colori", {}).has(c):
+		colore = st["scenario"]["colori"][c]
 	st["civ"][c] = {"id": c, "posto": posto, "attiva": true, "colore": colore,
 		"riserva": dischi - 2, "pronti": 0, "tesoro": 0, "bottino": 0, "pv": 0, "mano": [], "invest": {},
 		"enea": false, "passato": false, "merav_turno": false, "abil_usata": false, "primo_bottino": false,
@@ -1419,7 +1421,7 @@ func _p_fase_competizione(f: Dictionary) -> void:
 
 func _chiave_ordine(a: String) -> float:
 	var g: String = st.get("scenario", {}).get("gruppo", "")
-	if (g == "storico" or g == "solitario") and ci_sono_npc():
+	if ["storico", "solitario", "caduta_roma_1"].has(g) and ci_sono_npc():
 		return categoria_solitario(a) * 100000.0 + chiave_ne(a)
 	return chiave_ne(a)
 
@@ -1776,7 +1778,7 @@ func _p_fase_resa(f: Dictionary) -> void:
 					k += mo / 4
 				pv(c, k)
 			f["pc"] = 2
-			if ci_sono_npc() and not ["storico", "solitario"].has(st["scenario"].get("gruppo", "")):
+			if ci_sono_npc() and not ["storico", "solitario", "caduta_roma_1"].has(st["scenario"].get("gruppo", "")):
 				chiama("ostilita_npc")
 		2:
 			st["passo"] = "ordine"
@@ -2056,8 +2058,13 @@ func _classifica_finale() -> void:
 			if m["stato"] == "costruita" and m["civ"] == c and occupa(m["area"], c):
 				w += 1
 		dati.append({"civ": c, "pv": st["civ"][c]["pv"], "merav": w, "citta": n_citta(c), "dischi": dischi_mappa(c), "aree": aree_di(c).size(), "posto": st["civ"][c]["posto"]})
+	# spareggio della Caduta di Roma I: a parità di PV vince chi Controlla Roma (o Troia nella versione orientale)
+	var sp: String = st["scenario"].get("spareggio_controllo", "")
+	var ctrl_sp := controllore(sp) if sp != "" else ""
+	for d in dati:
+		d["ctrl"] = 1 if d["civ"] == ctrl_sp else 0
 	dati.sort_custom(func(p, q):
-		for k in ["pv", "merav", "citta", "dischi", "aree"]:
+		for k in ["pv", "ctrl", "merav", "citta", "dischi", "aree"]:
 			if p[k] != q[k]:
 				return p[k] > q[k]
 		return false)
@@ -2526,6 +2533,11 @@ func _fine_caduta_roma() -> void:
 		var ctrl := controllore(capitale)
 		if ctrl != "" and ctrl != FAZ_BARB and st["civ"].has(ctrl):
 			pv(ctrl, 5)
+	# l'ultima riga del grafico riporta i punti finali (con il bonus di Roma e Troia)
+	var righe: Array = st["statistiche"]["pv_per_turno"]
+	if righe.size() > 0 and int(righe[-1]["t"]) == st["turno"]:
+		righe.pop_back()
+	_registra_pv()
 	st["fine_motivo"] = "fine_scenario"
 	_classifica_finale()
 
@@ -2537,6 +2549,8 @@ func risultato_squadre() -> Array:
 		for c in sq:
 			if st["civ"].has(c):
 				t += int(st["civ"][c]["pv"])
+		if st["scenario"].get("media_squadre", false) and sq.size() > 1:
+			t = t / sq.size()   # versioni a 3 giocatori: metà della somma delle due fazioni
 		r.append({"civ": sq, "pv": t})
 	r.sort_custom(func(p, q): return p["pv"] > q["pv"])
 	return r

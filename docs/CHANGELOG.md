@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 0.5 (30 dicembre 2026)
+- Scenario storico La caduta di Roma I in sette versioni (4 giocatori; 3 giocatori Impero contro Invasori e Invasore
+  contro Imperiali, con metà della somma; 2 giocatori Invasori contro Imperiali, Occidente e Persia contro Oriente e
+  Visigoti, Roma contro i Visigoti, Bisanzio contro la Persia): crescita minima 8 per gli invasori, saccheggio dell'Oro
+  anche per gli invasori guidati da giocatori, spareggio a favore di chi Controlla Roma (o Troia).
+- Colori del Playbook per le fazioni della Caduta di Roma; posti dello stesso giocatore senza sipario.
+- Fine partita: punteggi di tutte le squadre, vincitore indicato per giocatore, grafico con i punti finali, finestra che
+  sta nello schermo anche su iPad. Titolo lungo dello scenario a capo nella preparazione.
+
 ## 0.4 (30 dicembre 2026)
 - Posti BOT: civiltà automatiche secondo le regole del solitario del Playbook (priorità di piazzamento, categorie delle
   carte, negazioni simulate, nemici, offerte di pace e dichiarazioni di guerra, rivale primario, pool 6 bianchi/4 neri).
