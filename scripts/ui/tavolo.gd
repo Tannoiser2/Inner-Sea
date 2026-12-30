@@ -991,6 +991,12 @@ func _mano(c: String, attive: Array = [], azione: Callable = Callable(), merav: 
 		et.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		et.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		et.mouse_filter = MOUSE_FILTER_IGNORE
+		# fascia scura dietro la scritta, per coprire le parole stampate sul dorso
+		var fascia := StyleBoxFlat.new()
+		fascia.bg_color = Color(0.06, 0.1, 0.14, 0.82)
+		fascia.content_margin_top = dim.y * 0.32
+		fascia.content_margin_bottom = dim.y * 0.32
+		et.add_theme_stylebox_override("normal", fascia)
 		k.add_child(et)
 		mano_box.add_child(k)
 	if not C["invest"].is_empty():
