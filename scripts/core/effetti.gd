@@ -2811,7 +2811,7 @@ func c101(f: Dictionary) -> void:
 func _invasione(f: Dictionary, dove: String) -> void:
 	var v: Dictionary = f["v"]
 	# Greci e Persiani: gli Eventi 98-100 sono rinforzi persiani (regola speciale 8)
-	if m._regole("greci_persiani") and int(v["id"]) <= 100 and f["pc"] < 100:
+	if m.persiani_divisi() and int(v["id"]) <= 100 and f["pc"] < 100:
 		var terra_p: bool = m.st["civ"].has("egitto") and m.st["civ"]["egitto"]["attiva"]
 		var mare_p: bool = m.st["civ"].has("fenicia") and m.st["civ"]["fenicia"]["attiva"]
 		if (dove == "mare" and (mare_p or terra_p)) or (dove != "mare" and (terra_p or mare_p)):
@@ -3822,7 +3822,25 @@ func passo_pesca(f: Dictionary) -> void:
 				tot += 1
 			C["pesca_meno"] = 0
 			v["tot"] = tot
+			# carte custodite che tornano in mano gratis (Strategos di Alessandro, il Capitano Memnone)
+			var gratis: Array = m.st["scenario"].get("custodite_gratis", [])
+			for id in m.st.get("custodite", {}).get(c, []).duplicate():
+				if gratis.has(int(id)):
+					m.st["custodite"][c].erase(id)
+					C["mano"].append(int(id))
+					m.log_ev("log_riprende_custodita", [c, int(id)])
 			v["custodite"] = m.st.get("custodite", {}).get(c, []).duplicate()
+			# Dario III: i Greci (BOT) riprendono per prime Fanteria corazzata e Forgia, poi una carta in più se ne hanno meno di 6
+			if m.st["scenario"].get("custodite_obbligate", []).has(c):
+				for id in v["custodite"]:
+					if int(v["tot"]) > 0:
+						m.st["custodite"][c].erase(id)
+						C["mano"].append(int(id))
+						v["tot"] = int(v["tot"]) - 1
+						m.log_ev("log_riprende_custodita", [c, int(id)])
+				if not v["custodite"].is_empty() and C["mano"].size() < 6:
+					v["tot"] = int(v["tot"]) + 1
+				v["custodite"] = []
 			f["pc"] = 20
 		20:
 			var c: String = v["chi"]

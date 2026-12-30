@@ -222,6 +222,8 @@ func _ammessa(m: Motore, a: String, c: String, rimasti: int) -> bool:
 	return true
 
 func _obiettivo(m: Motore, a: String, c: String) -> int:
+	if m._regole("dario") and c == "micene":
+		return min(m.limite(a), max(1, _opp_max(m, a, c)))   # valentia militare greca: basta pareggiare
 	return min(m.limite(a), _opp_max(m, a, c) + 1)
 
 func _schiera(m: Motore, c: String, a: Dictionary, rimasti: int):
@@ -247,7 +249,7 @@ func _schiera(m: Motore, c: String, a: Dictionary, rimasti: int):
 
 ## Rango di un'area: priorità più bassa soddisfatta + frazione di spareggio («usa la testa»)
 func _rango(m: Motore, c: String, ar: String, rimasti: int, casa: String, mie_merav: Array, dcasa: Dictionary) -> float:
-	if m._regole("greci_persiani") and (c == "egitto" or c == "fenicia"):
+	if m.persiani_divisi() and (c == "egitto" or c == "fenicia"):
 		return _rango_persiano(m, c, ar, rimasti, casa, mie_merav, dcasa)
 	return _rango_base(m, c, ar, rimasti, casa, mie_merav, dcasa)
 
@@ -262,8 +264,18 @@ func _rango_persiano(m: Motore, c: String, ar: String, rimasti: int, casa: Strin
 	# niente quarto disco se l'area non ha Oro o almeno 2 dischi greci
 	if mine >= 3 and not oro_qui and greci < 2:
 		return 99.0
-	if c == "egitto" and ar == "egypt" and mine < tetto:
-		return 0.1
+	var alessandro: bool = m._regole("alessandro") or m._regole("dario")
+	if alessandro:
+		# i Greci in un'area con Oro persiano: quanti più dischi possibile, fino a 2 più dei Greci
+		if oro_qui and (oro[ar]["civ"] == "egitto" or oro[ar]["civ"] == "fenicia") and greci > 0 and mine < greci + 2:
+			return 0.05
+	if c == "egitto" and mine < tetto and (ar == "egypt" or (alessandro and Dati.adiacente(ar, "egypt") and terra)):
+		var vicino_egitto := m.n("egypt", "egitto")
+		for b in Dati.adiacenti("egypt"):
+			if Dati.terra(b):
+				vicino_egitto = max(vicino_egitto, m.n(b, "egitto"))
+		if ar == "egypt" or vicino_egitto < 3:
+			return 0.1
 	if c == "egitto" and terra and oro_qui and mine >= 1 and mine <= 2:
 		return 0.2
 	if c == "fenicia" and terra and oro_qui and mine >= 1 and mine <= 2:

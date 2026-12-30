@@ -325,8 +325,15 @@ func piazzabile(a: String, f: String, ignora_limite := false) -> bool:
 			return false
 	if bloccata(a):
 		return false
-	if _regole("greci_persiani") and (f == "egitto" or f == "fenicia"):
+	if persiani_divisi() and (f == "egitto" or f == "fenicia"):
 		var compagno := "fenicia" if f == "egitto" else "egitto"
+		if _regole("dario") and n(a, compagno) > 0 and n(a, f) == 0:
+			return false   # Dario III: le due fazioni persiane non entrano mai l'una nell'area dell'altra
+		# primo turno di Alessandro e Dario III: nessun disco persiano nelle aree con Oro greco
+		if int(st.get("turno", 0)) == 1 and int(st.get("epoca", 0)) == 3 and (_regole("alessandro") or _regole("dario")):
+			var oro_g: Dictionary = st.get("oro", {})
+			if oro_g.has(a) and oro_g[a]["civ"] == "micene" and int(oro_g[a]["n"]) > 0 and st["fase"] != "preparazione":
+				return false
 		if n(a, compagno) > 0 and n(a, f) == 0:
 			for g in fazioni(a):
 				if g != compagno:
@@ -372,7 +379,7 @@ func chiave_ne(a: String) -> float:
 func metti(a: String, f: String, k: int = 1, ignora_limite := false) -> int:
 	var contesa_prima := contesa(a)
 	var fatti := _metti(a, f, k, ignora_limite)
-	if fatti > 0 and _regole("greci_persiani") and (f == "egitto" or f == "fenicia"):
+	if fatti > 0 and persiani_divisi() and (f == "egitto" or f == "fenicia"):
 		coabitazione_persiana(a)
 	# civiltà automatiche (BOT): chi rende Contesa un'area occupata da un BOT ne diventa nemico
 	if fatti > 0 and f != FAZ_BARB and not contesa_prima and contesa(a) and (st["fase"] == "crescita" or st["fase"] == "carte"):
@@ -751,6 +758,7 @@ func _p_preparazione(f: Dictionary) -> void:
 func _crea_civ(c: String, posto: int) -> void:
 	var sc: Dictionary = st["scenario"]
 	var dischi: int = 100 if sc.get("doppi_dischi", false) else 50
+	dischi = int(sc.get("dischi_civ", {}).get(c, dischi))
 	if sc.get("regole", "") == "caduta_roma" and (c == "roma" or c == "troia"):
 		dischi += 1   # nessun segnapunti all'inizio: il primo disco tolto ci andrà (regola speciale 3b)
 	var colore: String = st["posti"][posto].get("colore", Dati.COLORI[posto % 6])
@@ -761,6 +769,10 @@ func _crea_civ(c: String, posto: int) -> void:
 		"enea": false, "passato": false, "merav_turno": false, "abil_usata": false, "primo_bottino": false,
 		"pesca_meno": 0, "navigatore": false,
 		"npc": st["posti"][posto].get("tipo", "") == "bot", "nemici": [], "primario": "", "danni_turno": []}
+	var pr: int = int(sc.get("pronti_iniziali", {}).get(c, 0))
+	st["civ"][c]["riserva"] -= pr
+	st["civ"][c]["pronti"] += pr
+	st["civ"][c]["tesoro"] += int(sc.get("tesoro_iniziale", {}).get(c, 0))
 	log_ev("log_sceglie_civ", [st["posti"][posto]["nome"], c])
 
 ## Schieramento libero (preparazione standard del Playbook): 12 dischi attorno all'area d'origine
@@ -905,6 +917,9 @@ func _p_fase_crescita(f: Dictionary) -> void:
 			var c: String = att[v["i"]]
 			v["i"] += 1
 			st["civ_corrente"] = c
+			if _regole("dario") and c == "micene" and int(st["turno"]) == 1 and int(st["epoca"]) == 3:
+				log_ev("log_salta_crescita", [c])
+				return
 			chiama("crescita_civ", {"civ": c})
 
 func _p_crescita_civ(f: Dictionary) -> void:
@@ -916,6 +931,14 @@ func _p_crescita_civ(f: Dictionary) -> void:
 			st["passo"] = "ritiro"
 			v["supply_iniziale"] = C["riserva"]
 			f["pc"] = 1
+			if (_regole("alessandro") or _regole("dario")) and c == "micene":
+				# l'Impero greco: 1 talento e 2 dischi ai Pronti all'inizio di ogni Fase di Crescita
+				guadagna(c, 1)
+				var q: int = min(2, int(C["riserva"]))
+				C["riserva"] -= q
+				C["pronti"] += q
+			if (_regole("alessandro") or _regole("dario")) and (c == "egitto" or c == "fenicia") and int(st["turno"]) == 1 and int(st["epoca"]) == 3:
+				f["pc"] = 8   # primo turno persiano: si passa direttamente allo Schieramento
 		1:
 			# Ritiro: togli dischi non di Città
 			var opz := [""]
@@ -1440,7 +1463,7 @@ func _p_fase_competizione(f: Dictionary) -> void:
 	var v: Dictionary = f["v"]
 	match f["pc"]:
 		0:
-			if _regole("greci_persiani"):
+			if persiani_divisi():
 				_limiti_persiani_competizione()
 			st["comp_fatte"] = []
 			st["blocco_sostituzione"] = {}
@@ -1525,6 +1548,9 @@ func _p_competizione(f: Dictionary) -> void:
 	match f["pc"]:
 		0:
 			log_ev("log_competizione", [a])
+			# supremazia navale persiana (Alessandro, Dario III): 1 disco bianco ai Persiani del mare in ogni competizione in mare
+			if (_regole("alessandro") or _regole("dario")) and Dati.mare(a) and st["civ"].has("fenicia") and st["civ"]["fenicia"]["attiva"] and n(a, "fenicia") > 0:
+				metti_bianco(a, "fenicia", 1)
 			v["giocate"] = []     # [[civ, id], ...]
 			v["annunci"] = []     # [[civ, "abilita"|"tempio"], ...]
 			v["i"] = 0
@@ -1867,6 +1893,37 @@ func _p_fase_resa(f: Dictionary) -> void:
 			var minimo_turni: int = int(st["scenario"].get("morte_da_turno", 2))
 			if st["tempo_avanza"] and int(st["turno"]) < minimo_turni:
 				st["tempo_avanza"] = false   # nessuna carta chiude l'Epoca prima dei turni minimi dello scenario
+			var proroga: Dictionary = st["scenario"].get("proroga", {})
+			if not proroga.is_empty() and int(st["turno"]) >= 4:
+				st["tempo_avanza"] = false
+				if int(st["turno"]) >= int(st["scenario"].get("turni_max", 4)) or not proroga.has(str(st["turno"])):
+					st["passo"] = "fine_epoca"
+					fine_proc(f)
+					return
+				var idp := pesca_una()
+				var finisce_p := true
+				if idp != 0:
+					var regola: String = str(proroga[str(st["turno"])])
+					var sid := str(idp)
+					if regola == "pari":
+						finisce_p = idp % 2 == 1
+					else:
+						finisce_p = false
+						for ch in regola:
+							if sid.contains(ch):
+								finisce_p = true
+					log_ev("log_proroga", [idp, st["turno"]])
+					if not carta_evento(idp):
+						st["mazzo"].append(idp)
+						mescola(st["mazzo"])
+					else:
+						scarta(idp)
+				if finisce_p:
+					st["passo"] = "fine_epoca"
+					fine_proc(f)
+					return
+				f["pc"] = 6
+				return
 			if st["tempo_avanza"] or (int(st["turno"]) >= 4):
 				st["tempo_avanza"] = false
 				st["passo"] = "fine_epoca"
@@ -2128,6 +2185,22 @@ func _p_evento_epoca_finale(f: Dictionary) -> void:
 func _classifica_finale() -> void:
 	if _regole("greci_persiani") and not st.get("bonus_greci", false) and st.get("fine_motivo", "") == "":
 		_bonus_finali_greci()
+	if _regole("alessandro") and st.get("fine_motivo", "") == "":
+		st["vincitore_squadra"] = "egitto"   # Alessandro non ha fatto in tempo: vincono i Persiani
+		st["fine_motivo"] = "alessandro_tempo"
+	if _regole("dario") and st.get("fine_motivo", "") == "":
+		var persiani := 0
+		for c in ["egitto", "fenicia"]:
+			if st["civ"].has(c):
+				persiani += int(st["civ"][c]["pv"])
+		var oro_persiano := false
+		for a in ["phrygia", "cilicia", "tarsus", "nile_delta", "egypt", "al_mina", "phoenicia", "tyre"]:
+			var ct := controllore(a)
+			if ct == "egitto" or ct == "fenicia":
+				oro_persiano = true
+		var greci: int = int(st["civ"]["micene"]["pv"]) if st["civ"].has("micene") else 0
+		st["vincitore_squadra"] = "egitto" if persiani >= greci and oro_persiano else "micene"
+		st["fine_motivo"] = "dario_tempo"
 	var att := attive()
 	for c in st["ordine"]:
 		if not att.has(c) and st["civ"][c].get("eliminata_oro", false):
@@ -2185,9 +2258,13 @@ func _verifiche_scenario() -> bool:
 	if st["fine"]:
 		return true
 	controlla_vittoria_scenario()
-	if not st["fine"] and _regole("greci_persiani"):
+	if not st["fine"] and persiani_divisi():
 		_eliminazioni_oro()
 	return st["fine"]
+
+## Scenari con l'Impero persiano diviso in Persiani di terra (Egitto) e del mare (Fenicia)
+func persiani_divisi() -> bool:
+	return ["greci_persiani", "alessandro", "dario"].has(str(st.get("scenario", {}).get("regole", "")))
 
 ## L'abilità speciale della scheda non vale (i Persiani del mare usano la scheda della Fenicia senza abilità)
 func senza_abilita(c: String) -> bool:
@@ -2302,6 +2379,7 @@ func invarianti() -> Array:
 		var C: Dictionary = st["civ"][c]
 		if C.get("eliminata_oro", false):
 			continue
+		var dischi_c: int = int(st["scenario"].get("dischi_civ", {}).get(c, dischi))
 		var segnalini := 2
 		if _regole("caduta_roma") and (c == "roma" or c == "troia"):
 			segnalini = 1 + (1 if st.get("primo_tolto", {}).get(c, false) else 0)
@@ -2311,8 +2389,8 @@ func invarianti() -> Array:
 		for w in st["merav"]:
 			if st["merav"][w]["civ"] == c and st["merav"][w]["stato"] == "costruita":
 				t += int(st["merav"][w]["dischi"])
-		if t != dischi:
-			errori.append("dischi %s: %d invece di %d" % [c, t, dischi])
+		if t != dischi_c:
+			errori.append("dischi %s: %d invece di %d" % [c, t, dischi_c])
 		if C["riserva"] < 0 or C["tesoro"] < 0 or C["pv"] < 0:
 			errori.append("valori negativi %s" % c)
 	var nb := 0
@@ -2699,6 +2777,17 @@ func saccheggio_oro() -> void:
 			if ctrl != FAZ_BARB:
 				pv(ctrl, 4)
 				guadagna(ctrl, 1)
+			if (_regole("alessandro") or _regole("dario")) and oro[a]["civ"] == "micene" and not st["fine"]:
+				var idr := pesca_una()
+				if idr != 0:
+					log_ev("log_ritorno_alessandro", [idr])
+					if not carta_evento(idr):
+						st["mazzo"].append(idr)
+						mescola(st["mazzo"])
+					if idr % 2 == 1:
+						st["vincitore_squadra"] = "egitto"
+						st["fine_motivo"] = "ritorno_alessandro"
+						_classifica_finale()
 
 ## Punti della Caduta di Roma II al conteggio dei PV (regola speciale 5)
 func punti_caduta_roma(c: String) -> int:

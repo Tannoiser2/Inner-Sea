@@ -27,6 +27,7 @@ const LINEE := {
 	"est_l2": ["phrygia", "lydia", "minoan_sea", "eastern_mediterranean", "libyan_sea", "marmarica"],
 	"est_l3": ["macedon", "illyria", "ionian_sea", "central_mediterranean", "bay_of_sirt", "sirt"],
 	"est_l4": ["umbria", "rome", "tyrrhenian_sea", "carthaginian_sea", "carthage", "thapsus"],
+	"alessandro": ["dalmatia", "adriatic_sea", "gulf_of_taranto", "sea_of_sicily", "gulf_of_leptis", "leptis"],
 }
 
 ## Preparazioni del regolamento base: dischi iniziali (2 = Insediamento, 1 = Accampamento)
