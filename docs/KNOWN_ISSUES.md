@@ -9,8 +9,21 @@
 - **La caduta di Roma I**: non ancora applicati gli Unni (regola 8, Enea per chi è ultimo), lo spareggio degli Eventi a
   favore degli invasori, il divieto di carte di piazzamento/rimozione contro l'Impero lontano (6d), lo spareggio fra squadre
   e le regole facoltative 10.x.
-- **Scenari nominati** ancora assenti: Annibale, Greci e Persiani, Alessandro, Dario III, Dio-re
-  d'Egitto. Mancano anche «uno contro due», creazione di scenari ed esplorazione.
+- **Greci e Persiani / Alessandro / Dario III**: l'eliminazione per l'Oro si controlla alla fine di ogni fase (non a ogni
+  disco); il furto di Strategos e Triremi da parte di un avversario non li manda sul tavolo; il Capitano dei Persiani del
+  mare non sceglie per forza i Persiani di terra; le priorità di carte Competizione dei Greci BOT in Dario III seguono la
+  simulazione generale del BOT; le perdite non sono pagate con carte e talenti dell'altra fazione persiana.
+- **Dio-re d'Egitto**: le perdite delle Città-stato tributarie non si pagano con carte e talenti egizi; se un BOT pesca
+  Gran Sacerdotessa o Architetto non li passa all'Egitto; l'Enea degli Invasori scatta solo senza dischi sulla mappa
+  (non con «meno dischi e meno PV»); varianti multigiocatore con Fenicia e Micene non presenti. Con l'IA Facile l'Egitto
+  vince spesso: il bilanciamento contro i BOT non è stato confrontato con le partite di prova del Playbook.
+- **Annibale**: con il disco bianco la Macedonia è limitata nel piazzamento, ma non ancora nel numero di carte dannose
+  per Roma né nella sostituzione dei dischi romani con Barbari; Roma non può pagare per salvare i dischi di Siracusa;
+  le basi dei BOT romano e cartaginese e le regole storiche facoltative (Consoli, Mura di Roma, Eventi alternativi,
+  Carthago delenda est) non sono applicate.
+- **Assenti**: creazione di scenari ed esplorazione (Playbook p.54-60), varianti multigiocatore del Dio-re,
+  «uno contro due».
+
 - **Cesare e Pompeo**: non ancora applicati il passaggio delle abilità di Roma a chi la Controlla, la carta in più a chi
   Controlla Roma e i 5/10 PV per il Controllo di Roma.
 - **Antonio e Cleopatra**: non ancora applicate le sfere d'influenza della preparazione.

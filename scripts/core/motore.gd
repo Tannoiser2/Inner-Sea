@@ -643,6 +643,9 @@ func _p_partita(f: Dictionary) -> void:
 func _registra_pv() -> void:
 	var riga := {}
 	for c in st["civ"]:
+		# alleati senza turno e civiltà che non tengono i PV non compaiono nel grafico
+		if str(st["civ"][c].get("alleato_di", "")) != "" or st["scenario"].get("senza_pv", []).has(c):
+			continue
 		riga[c] = st["civ"][c]["pv"]
 	st["statistiche"]["pv_per_turno"].append({"e": st["epoca"], "t": st["turno"], "pv": riga})
 

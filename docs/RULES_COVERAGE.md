@@ -22,4 +22,8 @@ Matrice di tracciabilità: regola (codici di [RULES_SPEC.md](RULES_SPEC.md)) →
 | Solitario: BOT (priorità, categorie, nemici, pace, rivale) | implementato | Sim BOT contro IA, 0 errori |
 | La caduta di Roma I (7 versioni) | implementata in parte (vedi KNOWN_ISSUES) | Sim 7 versioni, 0 errori; schermate |
 | La caduta di Roma II (I, II, III) | implementata in parte (vedi KNOWN_ISSUES) | Sim 3 versioni, 0 errori |
-| Altri scenari nominati, creazione di scenari | non implementati | KNOWN_ISSUES, NEXT_STEPS |
+| Greci e Persiani (solitario, 2 giocatori) | implementato in parte (vedi KNOWN_ISSUES) | Sim, regressione, schermate |
+| Alessandro Magno, Dario III (solitario, 2 giocatori) | implementati in parte (vedi KNOWN_ISSUES) | Sim, regressione |
+| Il Dio-re d'Egitto (solitario, 3 giocatori) | implementato in parte (vedi KNOWN_ISSUES) | Sim, regressione, schermate |
+| Annibale (2 giocatori, solitario con Cartagine o Roma) | implementato in parte (vedi KNOWN_ISSUES) | Sim, regressione, schermate |
+| Creazione di scenari, esplorazione | non implementati | KNOWN_ISSUES, NEXT_STEPS |

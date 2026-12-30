@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## 0.6 (30-31 dicembre 2026)
+- Greci e Persiani (solitario e 2 giocatori): mappa orientale estesa, Epoche II-III con almeno tre turni, Svalutazione
+  della moneta al cambio d'Epoca, Persiani divisi in due fazioni (terra e mare) con coabitazione, cooperazione, limiti in
+  competizione, rinforzi al posto delle invasioni, eliminazione per l'Oro, priorità di piazzamento dei BOT persiani,
+  Fanteria spartana sul tavolo, Accademia di Atene, Strategos e Triremi custoditi, bonus finali e metà della somma persiana.
+- Alessandro Magno e Dario III (solitario e 2 giocatori): mappa orientale ridotta, proroga dei turni con carta pari,
+  98 dischi greci, Impero greco (+1 talento e 2 Pronti), primo turno persiano, supremazia navale, saccheggio dell'Oro greco
+  con carta dispari, carte custodite gratuite o obbligate, valentia militare greca, finali dei due scenari.
+- Il Dio-re d'Egitto (solitario e 3 giocatori): Città-stato tributarie come alleato senza turno (rinforzi, catena,
+  dominio dei mari), Grande Piramide costruita, Gran Sacerdotessa e Architetto con il disco sopra, Oro egizio a ogni
+  conteggio e a fine Epoca, Ittiti e Popoli del mare con basi e preferenze, rientro con 12 dischi, finali dello scenario.
+- Annibale (2 giocatori e solitario con Cartagine o con Roma): marcia di Annibale, Fase degli Stati minori con la Macedonia
+  BOT senza PV e la rivolta di Siracusa, Siracusa cliente di Roma, proroga dei turni, vittorie immediate per Roma e Cartagine.
+- Motore: le condizioni di vittoria degli scenari (anche la Patria conquistata, prima mai controllata) si verificano
+  dopo ogni fase; turni minimi d'Epoca, proroga, cambio d'Epoca stabilito, carte in mano/sul tavolo/custodite, dischi,
+  Pronti e talenti iniziali per civiltà, alleati senza turno, civiltà senza PV, nemici fissi dei BOT.
+- Test: `tests/regressione.gd` gioca ogni scenario con i tipi di posto previsti.
+
 ## 0.5 (30 dicembre 2026)
 - Scenario storico La caduta di Roma I in sette versioni (4 giocatori; 3 giocatori Impero contro Invasori e Invasore
   contro Imperiali, con metà della somma; 2 giocatori Invasori contro Imperiali, Occidente e Persia contro Oriente e

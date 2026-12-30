@@ -81,3 +81,8 @@ Partite reali eseguite con `tests/simula.gd`, BOT nel posto 1 e IA Facile negli 
 | caduta_roma_2_iii | 4 + 10 + 6 | 0 |
 | caduta_roma_1_* (7 versioni, IA Facile) | 4 ciascuna + 5 su 4 versioni | 0 |
 | regressione dopo le modifiche (base_4, tre_est, caduta_roma_2_i) | 5 ciascuna | 0 |
+
+## Regressione su tutti gli scenari (0.6)
+`tests/regressione.gd -- partite=1`: 44 scenari, una partita ciascuno con BOT dove lo scenario li prevede e IA Facile
+negli altri posti: 44 partite, 0 errori. Prove mirate con più semi: Greci e Persiani 4+12, Alessandro 6, Dario III 6,
+Dio-re 4+3, Annibale 4+8, tutte senza errori di invarianti.
