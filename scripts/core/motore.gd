@@ -325,6 +325,12 @@ func piazzabile(a: String, f: String, ignora_limite := false) -> bool:
 			return false
 	if bloccata(a):
 		return false
+	if _regole("greci_persiani") and (f == "egitto" or f == "fenicia"):
+		var compagno := "fenicia" if f == "egitto" else "egitto"
+		if n(a, compagno) > 0 and n(a, f) == 0:
+			for g in fazioni(a):
+				if g != compagno:
+					return false   # renderebbe Contesa l'area dell'altra fazione persiana
 	if f != FAZ_BARB:
 		if st["cilindri"].get(a, "") == "superstizione":
 			return false
@@ -366,6 +372,8 @@ func chiave_ne(a: String) -> float:
 func metti(a: String, f: String, k: int = 1, ignora_limite := false) -> int:
 	var contesa_prima := contesa(a)
 	var fatti := _metti(a, f, k, ignora_limite)
+	if fatti > 0 and _regole("greci_persiani") and (f == "egitto" or f == "fenicia"):
+		coabitazione_persiana(a)
 	# civiltà automatiche (BOT): chi rende Contesa un'area occupata da un BOT ne diventa nemico
 	if fatti > 0 and f != FAZ_BARB and not contesa_prima and contesa(a) and (st["fase"] == "crescita" or st["fase"] == "carte"):
 		for g in fazioni(a):
@@ -455,6 +463,8 @@ func pv(c: String, k: int) -> void:
 		return
 	if k < 0:
 		danno_npc(c)
+	if st["civ"][c].get("eliminata_oro", false):
+		return
 	st["civ"][c]["pv"] = max(0, st["civ"][c]["pv"] + k)
 	log_ev("log_pv", [c, k])
 
@@ -482,6 +492,20 @@ func pesca_una() -> int:
 	return int(st["mazzo"].pop_back())
 
 func scarta(id: int) -> void:
+	# carte che restano sul tavolo di una civiltà (non si scartano mai)
+	for c in st["scenario"].get("carte_tavolo", {}):
+		if st["scenario"]["carte_tavolo"][c].has(id):
+			return
+	# Greci e Persiani: Strategos e Triremi restano coperti davanti ai Greci invece di andare negli scarti
+	for c in st["scenario"].get("carte_custodite", {}):
+		if st["scenario"]["carte_custodite"][c].has(id) and st["civ"].has(c) and st["civ"][c]["attiva"]:
+			if not st.has("custodite"):
+				st["custodite"] = {}
+			if not st["custodite"].has(c):
+				st["custodite"][c] = []
+			if not st["custodite"][c].has(id):
+				st["custodite"][c].append(id)
+			return
 	st["scarti"].append(id)
 
 func carta_evento(id: int) -> bool:
@@ -517,16 +541,41 @@ func _p_partita(f: Dictionary) -> void:
 			f["pc"] = 3
 			st["fase"] = "crescita"
 			log_ev("log_turno", [st["epoca"], st["turno"]])
+			if _regole("greci_persiani") and int(st["epoca"]) == 3 and int(st["turno"]) == 1 and not st.get("accademia_rinnovata", false):
+				st["accademia_rinnovata"] = true
+				var G: Dictionary = st["civ"].get("micene", {})
+				if not G.is_empty() and G["attiva"] and G["invest"].has("91") and int(G["invest"]["91"]) < 3 and int(G["riserva"]) > 0:
+					f["pc"] = 30
+					chiedi("micene", "numero", [], "accademia", "msg_accademia_atene", [], {"min": 0, "max": min(3 - int(G["invest"]["91"]), int(G["riserva"]))})
+					return
+			chiama("fase_crescita")
+		30:
+			var G: Dictionary = st["civ"]["micene"]
+			var q: int = int(f["v"].get("accademia", 0))
+			G["invest"]["91"] = int(G["invest"]["91"]) + q
+			G["riserva"] -= q
+			if q > 0:
+				log_ev("log_accademia_atene", ["micene", q])
+			f["pc"] = 3
 			chiama("fase_crescita")
 		3:
+			if _verifiche_scenario():
+				fine_proc(f)
+				return
 			f["pc"] = 4
 			st["fase"] = "carte"
 			chiama("fase_carte")
 		4:
+			if _verifiche_scenario():
+				fine_proc(f)
+				return
 			f["pc"] = 5
 			st["fase"] = "competizione"
 			chiama("fase_competizione")
 		5:
+			if _verifiche_scenario():
+				fine_proc(f)
+				return
 			if int(st["scenario"].get("fine_turno", 0)) > 0 and int(st["turno"]) >= int(st["scenario"]["fine_turno"]) and int(st["epoca"]) >= int(st["scenario"].get("epoca_fine", 4)):
 				_fine_caduta_roma()
 				fine_proc(f)
@@ -536,6 +585,7 @@ func _p_partita(f: Dictionary) -> void:
 			chiama("fase_resa")
 		6:
 			_registra_pv()
+			_verifiche_scenario()
 			if st["fine"]:
 				fine_proc(f)
 				return
@@ -639,8 +689,26 @@ func _p_preparazione(f: Dictionary) -> void:
 			# mazzo: tolti gli Eventi, 5 carte per civiltà messe da parte, Eventi rimescolati nel resto, poi le 5×n sopra
 			var normali := []
 			var eventi := []
+			var tolte: Array = sc.get("senza_carte", []).duplicate()
+			for c in sc.get("carte_in_mano", {}):
+				tolte.append_array(sc["carte_in_mano"][c])
+			for c in sc.get("carte_tavolo", {}):
+				tolte.append_array(sc["carte_tavolo"][c])
+			for c in sc.get("invest_iniziale", {}):
+				for k in sc["invest_iniziale"][c]:
+					tolte.append(int(k))
+			for c in sc.get("carte_in_mano", {}):
+				if st["civ"].has(c):
+					for id in sc["carte_in_mano"][c]:
+						st["civ"][c]["mano"].append(int(id))
+			for c in sc.get("invest_iniziale", {}):
+				if st["civ"].has(c):
+					for k in sc["invest_iniziale"][c]:
+						var q: int = int(sc["invest_iniziale"][c][k])
+						st["civ"][c]["invest"][str(k)] = q
+						st["civ"][c]["riserva"] -= q
 			for id in Dati.carte:
-				if sc.get("senza_carte", []).has(id):
+				if tolte.has(id):
 					continue
 				if carta_evento(id):
 					eventi.append(id)
@@ -668,7 +736,7 @@ func _p_preparazione(f: Dictionary) -> void:
 					st["merav"][w]["stato"] = "fuori"
 			st["oro"] = {}
 			for a in sc.get("oro", {}):
-				if not bloccata(a) and st["civ"].has(sc["oro"][a][0]):
+				if not bloccata(a) and (st["civ"].has(sc["oro"][a][0]) or sc["oro"][a][0] == FAZ_BARB):
 					st["oro"][a] = {"civ": sc["oro"][a][0], "n": int(sc["oro"][a][1])}
 			st["primo_tolto"] = {}
 			if ["storico", "solitario", "caduta_roma_1"].has(st["scenario"].get("gruppo", "")):
@@ -892,6 +960,8 @@ func _p_crescita_civ(f: Dictionary) -> void:
 			C["pronti"] += k
 			log_ev("log_acquisizione", [c, k])
 			f["pc"] = 4
+			if senza_abilita(c):
+				return
 			chiama("abilita_acquisizione", {"civ": c})
 		4:
 			f["pc"] = 5
@@ -925,6 +995,8 @@ func _p_crescita_civ(f: Dictionary) -> void:
 		8:
 			st["passo"] = "schieramento"
 			f["pc"] = 9
+			if senza_abilita(c):
+				return
 			chiama("abilita_schieramento", {"civ": c})
 		9:
 			f["pc"] = 10
@@ -1368,6 +1440,8 @@ func _p_fase_competizione(f: Dictionary) -> void:
 	var v: Dictionary = f["v"]
 	match f["pc"]:
 		0:
+			if _regole("greci_persiani"):
+				_limiti_persiani_competizione()
 			st["comp_fatte"] = []
 			st["blocco_sostituzione"] = {}
 			st["corazzati"] = {}
@@ -1770,7 +1844,7 @@ func _p_fase_resa(f: Dictionary) -> void:
 						if Dati.basso(a) and controlla(a, c):
 							mc += 1
 					k += mc / 3
-				if c == "fenicia":
+				if c == "fenicia" and not senza_abilita(c):
 					var mo := 0
 					for a in aree_di(c):
 						if Dati.basso(a):
@@ -1790,12 +1864,15 @@ func _p_fase_resa(f: Dictionary) -> void:
 			chiama("enea")
 		4:
 			st["passo"] = "morte_improvvisa"
+			var minimo_turni: int = int(st["scenario"].get("morte_da_turno", 2))
+			if st["tempo_avanza"] and int(st["turno"]) < minimo_turni:
+				st["tempo_avanza"] = false   # nessuna carta chiude l'Epoca prima dei turni minimi dello scenario
 			if st["tempo_avanza"] or (int(st["turno"]) >= 4):
 				st["tempo_avanza"] = false
 				st["passo"] = "fine_epoca"
 				fine_proc(f)
 				return
-			if int(st["turno"]) == 1 or st["scenario"].get("senza_morte_improvvisa", false):
+			if int(st["turno"]) < minimo_turni or st["scenario"].get("senza_morte_improvvisa", false):
 				f["pc"] = 6
 				return
 			f["pc"] = 5
@@ -2049,7 +2126,12 @@ func _p_evento_epoca_finale(f: Dictionary) -> void:
 	eff.evento_epoca_finale(f)
 
 func _classifica_finale() -> void:
+	if _regole("greci_persiani") and not st.get("bonus_greci", false) and st.get("fine_motivo", "") == "":
+		_bonus_finali_greci()
 	var att := attive()
+	for c in st["ordine"]:
+		if not att.has(c) and st["civ"][c].get("eliminata_oro", false):
+			att.append(c)
 	var dati := []
 	for c in att:
 		var w := 0
@@ -2098,6 +2180,117 @@ func controlla_vittoria_scenario() -> void:
 			st["classifica"] = vinc + resto
 			return
 
+## Verifiche di fine partita degli scenari, dopo ogni fase: Patria conquistata, Oro di Greci e Persiani
+func _verifiche_scenario() -> bool:
+	if st["fine"]:
+		return true
+	controlla_vittoria_scenario()
+	if not st["fine"] and _regole("greci_persiani"):
+		_eliminazioni_oro()
+	return st["fine"]
+
+## L'abilità speciale della scheda non vale (i Persiani del mare usano la scheda della Fenicia senza abilità)
+func senza_abilita(c: String) -> bool:
+	return st.get("scenario", {}).get("senza_abilita", []).has(c)
+
+## La Scuola di Atene: l'Accademia delle Scienze resta sul tavolo anche senza dischi finché c'è l'Oro a Micene
+func accademia_atene(c: String, k: String) -> bool:
+	return _regole("greci_persiani") and c == "micene" and k == "91" and _oro_con(c).has("mycenae")
+
+## Aree con Oro (ancora presente) in cui la fazione ha dischi
+func _oro_con(c: String) -> Array:
+	var r := []
+	for a in st.get("oro", {}):
+		if int(st["oro"][a]["n"]) > 0 and n(a, c) > 0:
+			r.append(a)
+	return r
+
+## Coabitazione persiana: in mare restano i Persiani del mare, in terra quelli di terra (finché c'è riserva)
+func coabitazione_persiana(a: String) -> void:
+	if not st["civ"].has("egitto") or not st["civ"].has("fenicia"):
+		return
+	var da := "egitto" if Dati.mare(a) else "fenicia"
+	var verso := "fenicia" if da == "egitto" else "egitto"
+	if n(a, da) <= 0 or n(a, verso) <= 0 or not st["civ"][verso]["attiva"]:
+		return
+	var q: int = min(n(a, da), int(st["civ"][verso]["riserva"]), max(0, limite(a) - n(a, verso)))
+	if Dati.profondo(a):
+		q = min(q, max(0, 1 - n(a, verso)))
+	for i in q:
+		st["area"][a][da] = n(a, da) - 1
+		if st["area"][a][da] == 0:
+			st["area"][a].erase(da)
+		if not st["civ"][da].get("eliminata_oro", false):
+			st["civ"][da]["riserva"] += 1
+		st["area"][a][verso] = n(a, verso) + 1
+		st["civ"][verso]["riserva"] -= 1
+
+## Limiti persiani all'inizio della Competizione: 4 dischi in terra, 3 in un mare basso (le due fazioni insieme)
+func _limiti_persiani_competizione() -> void:
+	for a in st["area"].keys():
+		var lim := 4 if Dati.terra(a) else (3 if Dati.basso(a) else 99)
+		var tot := n(a, "egitto") + n(a, "fenicia")
+		if tot <= lim:
+			continue
+		var ordine_tolti := ["fenicia", "egitto"] if Dati.terra(a) else ["egitto", "fenicia"]
+		for c in ordine_tolti:
+			while tot > lim and n(a, c) > 0:
+				st["area"][a][c] = n(a, c) - 1
+				if st["area"][a][c] == 0:
+					st["area"][a].erase(c)
+				if not st["civ"][c].get("eliminata_oro", false):
+					st["civ"][c]["riserva"] += 1
+				tot -= 1
+		if st["area"].has(a) and st["area"][a].is_empty():
+			st["area"].erase(a)
+		log_ev("log_limite_persiano", [a])
+
+## Eliminazione per l'Oro (regola speciale 9) e vittorie automatiche
+func _eliminazioni_oro() -> void:
+	# l'Accademia se ne va se Micene perde l'Oro mentre è senza dischi
+	var G: Dictionary = st["civ"].get("micene", {})
+	if not G.is_empty() and G["invest"].has("91") and int(G["invest"]["91"]) <= 0 and not _oro_con("micene").has("mycenae"):
+		G["invest"].erase("91")
+		scarta(91)
+	for c in ["egitto", "fenicia"]:
+		if not st["civ"].has(c) or not st["civ"][c]["attiva"]:
+			continue
+		if _oro_con(c).is_empty():
+			var C: Dictionary = st["civ"][c]
+			C["attiva"] = false
+			C["eliminata_oro"] = true
+			for id in C["mano"]:
+				st["scarti"].append(id)
+			C["mano"] = []
+			C["tesoro"] = 0
+			C["riserva"] = 0
+			C["pronti"] = 0
+			log_ev("log_eliminata_oro", [c])
+	var persiani_vivi := false
+	for c in ["egitto", "fenicia"]:
+		if st["civ"].has(c) and not _oro_con(c).is_empty():
+			persiani_vivi = true
+	if not persiani_vivi:
+		st["vincitore_squadra"] = "micene"
+		st["fine_motivo"] = "oro_persiano"
+		_classifica_finale()
+	elif _oro_con("micene").is_empty():
+		st["vincitore_squadra"] = "egitto"
+		st["fine_motivo"] = "oro_greco"
+		_classifica_finale()
+
+## Fine di Greci e Persiani dopo l'ultimo turno dell'Epoca III: 10 PV per Micene, 5 per Tessaglia, Laconia e Siracusa
+func _bonus_finali_greci() -> void:
+	st["bonus_greci"] = true
+	if not st["civ"].has("micene"):
+		return
+	var con := _oro_con("micene")
+	if con.has("mycenae"):
+		pv("micene", 10)
+	for a in ["thessaly", "laconia", "syracuse"]:
+		if con.has(a):
+			pv("micene", 5)
+
 # =====================================================================================
 # DIAGNOSTICA E INVARIANTI
 # =====================================================================================
@@ -2107,6 +2300,8 @@ func invarianti() -> Array:
 	var dischi: int = 100 if st["scenario"].get("doppi_dischi", false) else 50
 	for c in st["civ"]:
 		var C: Dictionary = st["civ"][c]
+		if C.get("eliminata_oro", false):
+			continue
 		var segnalini := 2
 		if _regole("caduta_roma") and (c == "roma" or c == "troia"):
 			segnalini = 1 + (1 if st.get("primo_tolto", {}).get(c, false) else 0)
@@ -2550,9 +2745,17 @@ func risultato_squadre() -> Array:
 			if st["civ"].has(c):
 				t += int(st["civ"][c]["pv"])
 		if st["scenario"].get("media_squadre", false) and sq.size() > 1:
-			t = t / sq.size()   # versioni a 3 giocatori: metà della somma delle due fazioni
-		r.append({"civ": sq, "pv": t})
-	r.sort_custom(func(p, q): return p["pv"] > q["pv"])
+			r.append({"civ": sq, "pv": float(t) / sq.size()})   # metà della somma delle due fazioni (anche ,5)
+			continue
+		r.append({"civ": sq, "pv": float(t)})
+	var pref: String = st.get("scenario", {}).get("pareggio_squadra", "")
+	var vinc: String = st.get("vincitore_squadra", "")
+	r.sort_custom(func(p, q):
+		if vinc != "" and (p["civ"].has(vinc) != q["civ"].has(vinc)):
+			return p["civ"].has(vinc)
+		if p["pv"] != q["pv"]:
+			return p["pv"] > q["pv"]
+		return pref != "" and p["civ"].has(pref) and not q["civ"].has(pref))
 	return r
 
 ## Ordine delle competizioni negli scenari storici giocati con i BOT (Playbook p.22)

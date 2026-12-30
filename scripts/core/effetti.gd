@@ -2810,7 +2810,54 @@ func c101(f: Dictionary) -> void:
 
 func _invasione(f: Dictionary, dove: String) -> void:
 	var v: Dictionary = f["v"]
+	# Greci e Persiani: gli Eventi 98-100 sono rinforzi persiani (regola speciale 8)
+	if m._regole("greci_persiani") and int(v["id"]) <= 100 and f["pc"] < 100:
+		var terra_p: bool = m.st["civ"].has("egitto") and m.st["civ"]["egitto"]["attiva"]
+		var mare_p: bool = m.st["civ"].has("fenicia") and m.st["civ"]["fenicia"]["attiva"]
+		if (dove == "mare" and (mare_p or terra_p)) or (dove != "mare" and (terra_p or mare_p)):
+			f["pc"] = 100 + f["pc"]
 	match f["pc"]:
+		100:
+			if dove != "mare":
+				var chi := "egitto" if m.st["civ"].has("egitto") and m.st["civ"]["egitto"]["attiva"] else "fenicia"
+				var altro := "fenicia" if chi == "egitto" else "egitto"
+				var resto := _rinforzi_pronti(chi, 4)
+				if resto > 0 and m.st["civ"].has(altro) and m.st["civ"][altro]["attiva"]:
+					_rinforzi_pronti(altro, resto)
+				m.log_ev("log_rinforzi_persiani", [chi, 4])
+				fine(f)
+				return
+			v["chi"] = scegli_invasore()
+			var opz := []
+			for a in Dati.elenco_aree:
+				if not m.bloccata(a) and Dati.basso(a):
+					opz.append(a)
+			if opz.is_empty() or v["chi"] == "":
+				fine(f)
+				return
+			f["pc"] = 101
+			m.chiedi(v["chi"], "area", opz, "a", "msg_invasione", [int(v["id"])])
+		101:
+			confine(f, 102)
+		102:
+			if annullata(f):
+				return
+			v["resto"] = _rinforzi_mappa(v["a"], 4)
+			var terre := []
+			for b in Dati.adiacenti(v["a"]):
+				if Dati.terra(b) and not m.bloccata(b):
+					terre.append(b)
+			if terre.is_empty():
+				m.elimina_eccessi()
+				fine(f)
+				return
+			f["pc"] = 103
+			m.chiedi(v["chi"], "area", terre, "b", "msg_rinforzi_terra")
+		103:
+			_rinforzi_mappa(v["b"], 4)
+			m.log_ev("log_rinforzi_persiani", ["fenicia", 8])
+			m.elimina_eccessi()
+			fine(f)
 		0:
 			v["chi"] = scegli_invasore()
 			var opz := []
@@ -2840,6 +2887,26 @@ func _invasione(f: Dictionary, dove: String) -> void:
 			# i Barbari oltre il limite vengono tolti subito (fuori dalla Fase di Competizione)
 			m.elimina_eccessi()
 			fine(f)
+
+## Rinforzi persiani: dischi ai Pronti (ritorna quanti non sono entrati)
+func _rinforzi_pronti(c: String, k: int) -> int:
+	var C: Dictionary = m.st["civ"][c]
+	var q: int = min(k, int(C["riserva"]))
+	C["riserva"] -= q
+	C["pronti"] += q
+	return k - q
+
+## Rinforzi persiani sulla mappa: prima i Persiani del mare, poi quelli di terra con i dischi che mancano
+func _rinforzi_mappa(a: String, k: int) -> int:
+	var resto := k
+	for c in ["fenicia", "egitto"]:
+		if resto <= 0 or not m.st["civ"].has(c) or not m.st["civ"][c]["attiva"]:
+			continue
+		var q: int = min(resto, int(m.st["civ"][c]["riserva"]))
+		if q > 0:
+			m.metti(a, c, q, true)
+			resto -= q
+	return resto
 
 ## Atlantide riemerge
 func c102(f: Dictionary) -> void:
@@ -3139,11 +3206,17 @@ func comp_giocabili(c: String, a: String) -> Array:
 			continue
 		if not r.has(id):
 			r.append(id)
+	# carte Competizione sul tavolo (Greci e Persiani: la Fanteria corazzata spartana a Micene e in Laconia)
+	var tav: Dictionary = m.st["scenario"].get("carte_tavolo", {})
+	for id in tav.get(c, []):
+		var aree: Array = m.st["scenario"].get("carte_tavolo_aree", {}).get(str(id), [])
+		if (aree.is_empty() or aree.has(a)) and not r.has(int(id)):
+			r.append(int(id))
 	return r
 
 func abilita_comp_disponibile(c: String, a: String) -> bool:
 	var C: Dictionary = m.st["civ"][c]
-	if C["abil_usata"]:
+	if C["abil_usata"] or m.senza_abilita(c):
 		return false
 	match c:
 		"roma":
@@ -3709,7 +3782,7 @@ func passo_pesca(f: Dictionary) -> void:
 				var k: String = x.substr(1)
 				C["invest"][k] = int(C["invest"][k]) - 1
 				C["riserva"] += 1
-				if int(C["invest"][k]) <= 0:
+				if int(C["invest"][k]) <= 0 and not m.accademia_atene(c, k):
 					C["invest"].erase(k)
 					m.scarta(int(k))
 				v["neg"] = false
@@ -3748,13 +3821,31 @@ func passo_pesca(f: Dictionary) -> void:
 			if m.e_invasore(c) and base + m.n_citta(c) / 4 <= 3:
 				tot += 1
 			C["pesca_meno"] = 0
-			m.log_ev("log_pesca", [c, tot])
-			f["pc"] = 7
-			m.chiama("pesca", {"civ": c, "n": tot})
+			v["tot"] = tot
+			v["custodite"] = m.st.get("custodite", {}).get(c, []).duplicate()
+			f["pc"] = 20
+		20:
+			var c: String = v["chi"]
+			if v["custodite"].is_empty() or int(v["tot"]) <= 0:
+				m.log_ev("log_pesca", [c, int(v["tot"])])
+				f["pc"] = 7
+				m.chiama("pesca", {"civ": c, "n": int(v["tot"])})
+				return
+			v["carta_c"] = int(v["custodite"].pop_front())
+			f["pc"] = 21
+			m.chiedi(c, "opzione", ["si", "no"], "riprendi", "msg_riprendi_custodita", [v["carta_c"]])
+		21:
+			var c: String = v["chi"]
+			if v["riprendi"] == "si":
+				m.st["custodite"][c].erase(int(v["carta_c"]))
+				m.st["civ"][c]["mano"].append(int(v["carta_c"]))
+				v["tot"] = int(v["tot"]) - 1
+				m.log_ev("log_riprende_custodita", [c, int(v["carta_c"])])
+			f["pc"] = 20
 		7:
 			# Alfabeto (Fenicia) alla fine del passo
 			var c: String = v["chi"]
-			if c == "fenicia" and not m.st["civ"][c]["mano"].is_empty():
+			if c == "fenicia" and not m.senza_abilita(c) and not m.st["civ"][c]["mano"].is_empty():
 				f["pc"] = 8
 				m.chiedi(c, "carta", [0] + m.st["civ"][c]["mano"], "alf", "msg_alfabeto")
 				return
@@ -3874,6 +3965,15 @@ func cambio_epoca(f: Dictionary) -> void:
 				m.fine_proc(f, v["pesca"])
 				return
 			v["ripeti"] -= 1
+			# scenari con l'evento di cambio d'Epoca stabilito (Greci e Persiani: Svalutazione della moneta)
+			var fisso: String = str(m.st["scenario"].get("cambio_epoca_fisso", ""))
+			if fisso != "":
+				v["id"] = 0
+				v["ev"] = fisso
+				m.log_ev("log_cambio_epoca_fisso", [fisso])
+				f["pc"] = 3
+				_applica_cambio(f)
+				return
 			var id: int = m.pesca_una()
 			v["id"] = id
 			v["ev"] = evento_tabella(id)

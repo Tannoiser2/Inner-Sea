@@ -151,6 +151,57 @@ const ELENCO := {
 		"crescita_minima": {"micene": 8}, "invasori": ["micene"], "senza_casa": ["micene"],
 		"nomi": {"micene": "nome_persiani", "troia": "nome_oriente"},
 		"oro": {"troy": ["troia", 2], "mycenae": ["troia", 1], "nile_delta": ["troia", 1], "al_mina": ["troia", 1], "tyre": ["troia", 1]}},
+	# ---- Greci e Persiani (Playbook p.32): solitario contro le due fazioni persiane, o a 2 giocatori
+	"greci_persiani": {"titolo": "scen_greci_persiani", "giocatori": [3, 3], "gruppo": "solitario",
+		"posti": [["egitto", "bot", "nome_persiani_terra"], ["micene", "umano", "nome_greci"], ["fenicia", "bot", "nome_persiani_mare"]],
+		"civ": ["egitto", "micene", "fenicia"],
+		"linea": "est_l4", "viva": "egypt", "schieramento": "fisso", "regole": "greci_persiani", "ordine_fisso": true,
+		"colori": {"egitto": "marrone", "micene": "blu", "fenicia": "rosso"},
+		"nomi": {"egitto": "nome_persiani_terra", "micene": "nome_greci", "fenicia": "nome_persiani_mare"},
+		"epoca_inizio": 2, "epoca_fine": 3, "morte_da_turno": 3, "cambio_epoca_fisso": "svalutazione", "senza_merav": true,
+		"senza_enea": true, "carte_sopra": 7, "mano_iniziale_civ": {"egitto": 2, "fenicia": 2, "micene": 3},
+		"carte_in_mano": {"micene": [6, 75]}, "carte_custodite": {"micene": [6, 75]}, "invest_iniziale": {"micene": {"91": 3}},
+		"carte_tavolo": {"micene": [71]}, "carte_tavolo_aree": {"71": ["mycenae", "laconia"]},
+		"pesca_base": {"egitto": 2, "fenicia": 2}, "senza_abilita": ["fenicia"],
+		"squadre": [["micene"], ["egitto", "fenicia"]], "media_squadre": true, "pareggio_squadra": "micene",
+		"barbari": {"macedon": 3, "dalmatia": 2, "noricum": 2, "apulia": 2, "samnium": 2},
+		"oro": {"mycenae": ["micene", 1], "laconia": ["micene", 1], "syracuse": ["micene", 1], "thessaly": ["micene", 1],
+			"phrygia": ["egitto", 1], "cilicia": ["egitto", 1], "tarsus": ["egitto", 1], "nile_delta": ["egitto", 1], "egypt": ["egitto", 1],
+			"al_mina": ["fenicia", 1], "phoenicia": ["fenicia", 1], "tyre": ["fenicia", 1], "macedon": ["barb", 1]},
+		"disposizione": {
+			"egitto": {"phrygia": 3, "cilicia": 3, "tarsus": 3, "nile_delta": 3, "egypt": 3, "carchemish": 1, "hamath": 1, "palmyra": 1,
+				"canaan": 1, "petra": 1, "sinai": 1, "libya": 1, "kush": 1, "red_sea": 1},
+			"fenicia": {"al_mina": 3, "phoenicia": 3, "tyre": 3, "citium": 2, "salamis": 2, "gulf_of_sidon": 1, "levantine_sea": 1,
+				"strait_of_al_mina": 1, "cilician_strait": 1},
+			"micene": {"mycenae": 3, "laconia": 3, "syracuse": 3, "thessaly": 3, "melite": 1, "tripolitania": 1, "leptis": 1, "sirt": 1,
+				"marmarica": 1, "troy": 1, "ionia": 1, "lydia": 1, "brutium": 1, "tarentum": 1, "illyria": 1, "sicily": 1, "cyrenaica": 1,
+				"kydonia": 1, "minos": 1, "thracian_sea": 1, "trojan_sea": 1, "aegean_sea": 1, "icarian_sea": 1, "myrtoan_sea": 1,
+				"minoan_sea": 1, "ionian_sea": 1, "gulf_of_taranto": 1}}},
+	"greci_persiani_2": {"titolo": "scen_greci_persiani_2", "giocatori": [3, 3], "gruppo": "storico",
+		"posti": [["egitto", "umano", "nome_persia"], ["micene", "umano", "nome_greci"], ["fenicia", "umano", "nome_persia"]],
+		"civ": ["egitto", "micene", "fenicia"],
+		"linea": "est_l4", "viva": "egypt", "schieramento": "fisso", "regole": "greci_persiani", "ordine_fisso": true,
+		"colori": {"egitto": "marrone", "micene": "blu", "fenicia": "rosso"},
+		"nomi": {"egitto": "nome_persiani_terra", "micene": "nome_greci", "fenicia": "nome_persiani_mare"},
+		"epoca_inizio": 2, "epoca_fine": 3, "morte_da_turno": 3, "cambio_epoca_fisso": "svalutazione", "senza_merav": true,
+		"senza_enea": true, "carte_sopra": 7, "mano_iniziale_civ": {"egitto": 2, "fenicia": 2, "micene": 3},
+		"carte_in_mano": {"micene": [6, 75]}, "carte_custodite": {"micene": [6, 75]}, "invest_iniziale": {"micene": {"91": 3}},
+		"carte_tavolo": {"micene": [71]}, "carte_tavolo_aree": {"71": ["mycenae", "laconia"]},
+		"pesca_base": {"egitto": 2, "fenicia": 2}, "senza_abilita": ["fenicia"],
+		"squadre": [["micene"], ["egitto", "fenicia"]], "media_squadre": true, "pareggio_squadra": "micene",
+		"barbari": {"macedon": 3, "dalmatia": 2, "noricum": 2, "apulia": 2, "samnium": 2},
+		"oro": {"mycenae": ["micene", 1], "laconia": ["micene", 1], "syracuse": ["micene", 1], "thessaly": ["micene", 1],
+			"phrygia": ["egitto", 1], "cilicia": ["egitto", 1], "tarsus": ["egitto", 1], "nile_delta": ["egitto", 1], "egypt": ["egitto", 1],
+			"al_mina": ["fenicia", 1], "phoenicia": ["fenicia", 1], "tyre": ["fenicia", 1], "macedon": ["barb", 1]},
+		"disposizione": {
+			"egitto": {"phrygia": 3, "cilicia": 3, "tarsus": 3, "nile_delta": 3, "egypt": 3, "carchemish": 1, "hamath": 1, "palmyra": 1,
+				"canaan": 1, "petra": 1, "sinai": 1, "libya": 1, "kush": 1, "red_sea": 1},
+			"fenicia": {"al_mina": 3, "phoenicia": 3, "tyre": 3, "citium": 2, "salamis": 2, "gulf_of_sidon": 1, "levantine_sea": 1,
+				"strait_of_al_mina": 1, "cilician_strait": 1},
+			"micene": {"mycenae": 3, "laconia": 3, "syracuse": 3, "thessaly": 3, "melite": 1, "tripolitania": 1, "leptis": 1, "sirt": 1,
+				"marmarica": 1, "troy": 1, "ionia": 1, "lydia": 1, "brutium": 1, "tarentum": 1, "illyria": 1, "sicily": 1, "cyrenaica": 1,
+				"kydonia": 1, "minos": 1, "thracian_sea": 1, "trojan_sea": 1, "aegean_sea": 1, "icarian_sea": 1, "myrtoan_sea": 1,
+				"minoan_sea": 1, "ionian_sea": 1, "gulf_of_taranto": 1}}},
 }
 
 ## La caduta di Roma II: dischi iniziali dei due Imperi (Accampamento in ogni terra oltre la linea, poi
@@ -230,6 +281,8 @@ static func civilta_disponibili(sc: Dictionary, prese: Array) -> Array:
 static func schieramento(sc: Dictionary, c: String, n_civ: int):
 	if sc.get("schieramento", "libero") == "caduta_roma":
 		return schieramento_caduta(c)
+	if sc.get("schieramento", "libero") == "fisso":
+		return sc["disposizione"].get(c, {})
 	if sc.get("schieramento", "libero") != "base":
 		return null
 	if c == "cartagine" and n_civ == 3:

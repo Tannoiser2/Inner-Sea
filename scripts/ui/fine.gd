@@ -71,7 +71,8 @@ func _ready() -> void:
 			var nomi_c := []
 			for c in sq["civ"]:
 				nomi_c.append(Testi.civ(c))
-			parti_sq.append("%s %d PV" % [" e ".join(nomi_c), sq["pv"]])
+			var pvs: String = str(int(sq["pv"])) if is_equal_approx(fmod(float(sq["pv"]), 1.0), 0.0) else ("%d,5" % int(sq["pv"]))
+			parti_sq.append("%s %s PV" % [" e ".join(nomi_c), pvs])
 		var ts := Tema.titolo(tr("fine_squadre_elenco") % "  ·  ".join(parti_sq), 26, Tema.INCHIOSTRO)
 		ts.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		ts.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

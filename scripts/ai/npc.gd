@@ -247,6 +247,66 @@ func _schiera(m: Motore, c: String, a: Dictionary, rimasti: int):
 
 ## Rango di un'area: priorità più bassa soddisfatta + frazione di spareggio («usa la testa»)
 func _rango(m: Motore, c: String, ar: String, rimasti: int, casa: String, mie_merav: Array, dcasa: Dictionary) -> float:
+	if m._regole("greci_persiani") and (c == "egitto" or c == "fenicia"):
+		return _rango_persiano(m, c, ar, rimasti, casa, mie_merav, dcasa)
+	return _rango_base(m, c, ar, rimasti, casa, mie_merav, dcasa)
+
+## Greci e Persiani (regola speciale 8): prima le basi persiane, poi le priorità normali con la via dell'invasione
+func _rango_persiano(m: Motore, c: String, ar: String, rimasti: int, casa: String, mie_merav: Array, dcasa: Dictionary) -> float:
+	var mine := m.n(ar, c)
+	var greci := m.n(ar, "micene")
+	var terra := Dati.terra(ar)
+	var oro: Dictionary = m.st.get("oro", {})
+	var oro_qui: bool = oro.has(ar) and int(oro[ar]["n"]) > 0
+	var tetto := 4 if greci > 0 else 3
+	# niente quarto disco se l'area non ha Oro o almeno 2 dischi greci
+	if mine >= 3 and not oro_qui and greci < 2:
+		return 99.0
+	if c == "egitto" and ar == "egypt" and mine < tetto:
+		return 0.1
+	if c == "egitto" and terra and oro_qui and mine >= 1 and mine <= 2:
+		return 0.2
+	if c == "fenicia" and terra and oro_qui and mine >= 1 and mine <= 2:
+		return 0.3
+	if c == "fenicia" and Dati.mare(ar) and mine == 0:
+		for b in Dati.adiacenti(ar):
+			if oro.has(b) and oro[b]["civ"] == "fenicia" and int(oro[b]["n"]) > 0:
+				return 0.4
+	if c == "egitto" and mine < tetto:
+		var basi := ["phrygia", "egypt"]
+		for x in oro:
+			if (oro[x]["civ"] == "egitto" or oro[x]["civ"] == "fenicia") and int(oro[x]["n"]) > 0:
+				basi.append(x)
+		if basi.has(ar):
+			var minaccia := greci > 0
+			for b in Dati.adiacenti(ar):
+				if m.n(b, "micene") > 0:
+					minaccia = true
+			if minaccia:
+				return 0.5 + (0.0 if m.e_citta(ar, "micene") else 0.01)
+	# via dell'invasione: i Persiani di terra in mare (e quelli del mare in terra) solo per avvicinarsi a Oro o Città greche
+	var mete := []
+	for x in oro:
+		if oro[x]["civ"] == "micene" and int(oro[x]["n"]) > 0:
+			mete.append(x)
+	mete.append_array(m.citta_di("micene"))
+	if (c == "egitto" and Dati.mare(ar)) or (c == "fenicia" and terra):
+		if mete.is_empty():
+			return 99.0
+		var d := _distanze(mete)
+		var ora := 99
+		for x in m.aree_di(c):
+			ora = min(ora, int(d.get(x, 99)))
+		var qui := int(d.get(ar, 99))
+		if not (qui < ora or (c == "fenicia" and qui == 0)):
+			return 99.0
+	var r := _rango_base(m, c, ar, rimasti, casa, mie_merav, dcasa)
+	# a parità i Persiani di terra preferiscono la terra, quelli del mare il mare
+	if (c == "egitto" and Dati.mare(ar)) or (c == "fenicia" and terra):
+		r += 0.004
+	return r
+
+func _rango_base(m: Motore, c: String, ar: String, rimasti: int, casa: String, mie_merav: Array, dcasa: Dictionary) -> float:
 	var mine := m.n(ar, c)
 	var terra := Dati.terra(ar)
 	var vicino_casa := float(dcasa.get(ar, 20)) / 100.0
