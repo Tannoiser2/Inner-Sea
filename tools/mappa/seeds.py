@@ -1,0 +1,28 @@
+# nome: (tipo, [(x,y),...])  coordinate sulla mappa da 4400x1700
+L='land'; S='sea'; D='deep'
+A={
+'Tarraconensis':(L,[(150,420),(200,600)]),'Aquitania':(L,[(800,330),(900,150)]),'Idubeda':(L,[(500,450)]),'Tarraco':(L,[(950,470)]),
+'Edetani':(L,[(820,660)]),'Celt-Iberia':(L,[(300,880),(150,800)]),'Saguntum':(L,[(680,770)]),'Baetica':(L,[(140,1060)]),'Gades':(L,[(330,1220)]),
+'Novo Carthago':(L,[(590,1120)]),'Tingitana':(L,[(360,1520)]),'Atlas':(L,[(200,1620)]),'Mauretania':(L,[(700,1550),(600,1450)]),'Numidia':(L,[(1020,1330)]),
+'Saldae':(L,[(1320,1150)]),'Carthage':(L,[(1620,1240)]),'Thapsus':(L,[(1650,1550)]),'Tripolitania':(L,[(2012,1580)]),'Leptis':(L,[(2300,1560)]),
+'Sirt':(L,[(2670,1620)]),'Cyrenaica':(L,[(2950,1380)]),'Marmarica':(L,[(3250,1360)]),'Libya':(L,[(3540,1330)]),'Nile Delta':(L,[(3700,1150),(3850,1080)]),
+'Egypt':(L,[(3950,1250),(3790,1400)]),'Sinai':(L,[(4060,1000)]),'Petra':(L,[(4270,1000)]),'Kush':(L,[(4210,1430)]),'Canaan':(L,[(4260,800)]),
+'Tyre':(L,[(4080,700)]),'Palmyra':(L,[(4290,600)]),'Phoenicia':(L,[(4060,400)]),'Hamath':(L,[(4250,330)]),'Al Mina':(L,[(4020,220)]),
+'Carchemish':(L,[(4270,120)]),'Tarsus':(L,[(3620,120)]),'Phrygia':(L,[(3370,90)]),'Cilicia':(L,[(3490,240)]),'Lydia':(L,[(3240,390),(3330,300)]),
+'Troy':(L,[(3140,130)]),'Ionia':(L,[(3200,240)]),'Salamis':(L,[(3750,320)]),'Citium':(L,[(3660,430)]),'Minos':(L,[(3150,780)]),
+'Kydonia':(L,[(2950,830)]),'Mycenae':(L,[(2720,450)]),'Laconia':(L,[(2680,590)]),'Thessaly':(L,[(2620,280)]),'Illyria':(L,[(2500,380)]),
+'Macedon':(L,[(2560,100)]),'Dalmatia':(L,[(2350,70)]),'Noricum':(L,[(2120,40)]),'Tarentum':(L,[(2120,450)]),'Brutium':(L,[(2150,640)]),
+'Samnium':(L,[(1950,406)]),'Apulia':(L,[(1825,165),(1960,330)]),'Rome':(L,[(1744,330)]),'Umbria':(L,[(1695,108)]),'Etruria':(L,[(1580,180)]),
+'Liguria':(L,[(1414,85)]),'Massilia':(L,[(1256,194)]),'Gaul':(L,[(1040,80)]),'Corsica':(L,[(1435,450)]),'Sardinia':(L,[(1475,685)]),
+'Nora':(L,[(1495,820)]),'Baleares':(L,[(1000,850)]),'Sicily':(L,[(1900,865)]),'Syracuse':(L,[(2040,900)]),'Melite':(L,[(2005,1090)]),
+'Atlantic':(S,[(450,250),(300,60)]),'Pillars of Hercules':(S,[(120,1300),(40,1500)]),'Iberian Sea':(S,[(500,1280)]),'Numidian Sea':(S,[(850,1150)]),
+'Balearic Sea':(S,[(870,710)]),'Gulf of Tarraco':(S,[(1080,580)]),'Western Mediterranean':(S,[(1100,1000)]),'Sea of Sardinia':(S,[(1290,585)]),
+'Ligurian Sea':(S,[(1395,305)]),'Bay of Capua':(S,[(1610,460)]),'Tyrrhenian Sea':(S,[(1745,620)]),'Gulf of Naples':(S,[(1995,650)]),
+'Saldic Sea':(S,[(1385,1000)]),'Carthaginian Sea':(S,[(1670,930)]),'Sea of Sicily':(S,[(2230,860)]),'African Sea':(S,[(1970,1310)]),
+'Gulf of Leptis':(S,[(2200,1300)]),'Bay of Sirt':(S,[(2550,1450)]),'Gulf of Sidra':(S,[(2900,1180)]),'Central Mediterranean':(D,[(2600,1100),(2400,1250)]),
+'Eastern Mediterranean':(D,[(3400,700),(3200,950)]),'Libyan Sea':(S,[(3350,1080)]),'Egyptian Sea':(S,[(3660,920)]),'Red Sea':(S,[(4250,1230)]),
+'Gulf of Sidon':(S,[(3880,730)]),'Levantine Sea':(S,[(3880,480)]),'Strait of Al Mina':(S,[(3780,130)]),'Cilician Strait':(S,[(3520,350)]),
+'Minoan Sea':(S,[(3420,530)]),'Myrtoan Sea':(S,[(2900,620)]),'Aegean Sea':(S,[(2930,450)]),'Icarian Sea':(S,[(2950,250)]),'Trojan Sea':(S,[(2900,150)]),
+'Thracian Sea':(S,[(2750,200)]),'Ionian Sea':(S,[(2560,690)]),'Gulf of Taranto':(S,[(2350,600)]),'Adriatic Sea':(S,[(2200,260)]),
+'Gulf of Dalmatia':(S,[(2100,200),(1980,150),(2200,120)]),'Upper Adriatic':(S,[(1820,50)]),
+}

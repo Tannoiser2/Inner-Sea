@@ -1,0 +1,11 @@
+# Godot
+.godot/
+*.tmp
+/exports/
+/build/
+# sistema
+.DS_Store
+Thumbs.db
+# segreti
+*.env
+credenziali*.json

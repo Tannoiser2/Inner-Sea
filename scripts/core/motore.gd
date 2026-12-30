@@ -1,0 +1,2009 @@
+## Motore autorevole di Ancient Civilizations of the Inner Sea.
+## Tutto lo stato è un Dictionary serializzabile in JSON (st): si salva, si clona per l'IA e si spedisce in rete.
+## Il flusso è una pila di procedure (st.pila); quando serve una decisione il motore si ferma con st.attesa valorizzato.
+class_name Motore
+extends RefCounted
+
+const VERSIONE_SALVATAGGIO := 1
+const FAZ_BARB := "barb"
+const LIMITE_MANO := 6
+
+var st: Dictionary = {}
+var rng := RandomNumberGenerator.new()
+var eff: Effetti
+var silenzioso := false   # niente registro dettagliato (simulazioni dell'IA)
+var passi := 0
+
+func _init() -> void:
+	Dati.carica()
+	eff = Effetti.new(self)
+
+# =====================================================================================
+# CREAZIONE E SALVATAGGIO
+# =====================================================================================
+
+## cfg: {scenario, giocatori:[{nome, tipo, livello, personalita, civ (facoltativa)}], seme, regole_opzionali{}}
+func nuova_partita(cfg: Dictionary) -> void:
+	var seme: int = int(cfg.get("seme", randi()))
+	rng.seed = seme
+	var sc: Dictionary = Scenari.prepara(cfg)
+	st = {
+		"versione": VERSIONE_SALVATAGGIO, "seme": seme, "rng": 0, "cfg": cfg, "scenario": sc,
+		"civ": {}, "ordine": [], "posti": cfg["giocatori"].duplicate(true),
+		"area": {}, "bianchi": {}, "cilindri": {}, "comando": {}, "neri": 50,
+		"merav": {}, "mazzo": [], "scarti": [], "accantonate": [], "rimosse": [],
+		"epoca": int(sc.get("epoca_inizio", 1)), "turno": 1, "fase": "preparazione", "passo": "",
+		"pila": [], "attesa": {}, "id_attesa": 0, "registro": [], "storia": [], "fine": false, "classifica": [],
+		"tempo_avanza": false, "bloccate": sc.get("bloccate", []), "comp_fatte": [], "comp_area": "",
+		"statistiche": {"pv_per_turno": [], "azioni": 0}, "fine_motivo": "",
+	}
+	for w in Dati.meraviglie:
+		st["merav"][str(w)] = {"stato": "disponibile", "civ": "", "area": "", "dischi": 0, "bianchi": 0}
+	_spingi("partita", {})
+	avanza()
+
+func salva() -> Dictionary:
+	st["rng"] = rng.state
+	return st.duplicate(true)
+
+func carica(dati: Dictionary) -> void:
+	st = dati.duplicate(true)
+	rng.seed = int(st["seme"])
+	rng.state = int(st["rng"])
+
+func clona() -> Motore:
+	var m := Motore.new()
+	st["rng"] = rng.state
+	m.st = st.duplicate(true)
+	m.rng.seed = int(st["seme"])
+	m.rng.state = rng.state
+	m.silenzioso = true
+	return m
+
+# =====================================================================================
+# CASUALITÀ CONTROLLATA
+# =====================================================================================
+
+func casuale(n: int) -> int:
+	if n <= 1:
+		return 0
+	return rng.randi_range(0, n - 1)
+
+func mescola(a: Array) -> void:
+	for i in range(a.size() - 1, 0, -1):
+		var j := casuale(i + 1)
+		var t = a[i]
+		a[i] = a[j]
+		a[j] = t
+
+# =====================================================================================
+# PILA DELLE PROCEDURE
+# =====================================================================================
+
+func _spingi(proc: String, v: Dictionary, ritorno: String = "") -> void:
+	st["pila"].append({"p": proc, "pc": 0, "v": v, "r": ritorno})
+
+## Chiama una sottoprocedura: la procedura corrente riprenderà dal suo pc attuale (già aggiornato).
+func chiama(proc: String, v: Dictionary = {}, ritorno: String = "") -> void:
+	_spingi(proc, v, ritorno)
+
+func fine_proc(f: Dictionary, risultato = null) -> void:
+	st["pila"].pop_back()
+	if f["r"] != "" and st["pila"].size() > 0:
+		st["pila"][-1]["v"][f["r"]] = risultato
+
+## Mette il motore in attesa di una decisione.
+func chiedi(chi: String, tipo: String, opz: Array, chiave: String, msg: String, arg: Array = [], extra: Dictionary = {}) -> void:
+	st["id_attesa"] += 1
+	st["attesa"] = {"chi": chi, "tipo": tipo, "opz": opz, "k": chiave, "msg": msg, "arg": arg, "extra": extra, "id": st["id_attesa"]}
+
+func in_attesa() -> bool:
+	return not st["attesa"].is_empty()
+
+func avanza() -> void:
+	var guardia := 0
+	while not st["fine"] and st["attesa"].is_empty() and st["pila"].size() > 0:
+		guardia += 1
+		passi += 1
+		if guardia > 200000:
+			push_error("Motore: ciclo infinito evitato")
+			st["fine"] = true
+			st["fine_motivo"] = "errore_ciclo"
+			return
+		var f: Dictionary = st["pila"][-1]
+		var p: String = f["p"]
+		if p.begins_with("c") and p.substr(1).is_valid_int():
+			eff.esegui(f)
+		elif p.begins_with("e_"):
+			eff.call(p, f)
+		else:
+			call("_p_" + p, f)
+
+## Applica la risposta alla decisione in corso. Restituisce "" se valida, altrimenti il motivo del rifiuto.
+func rispondi(valore, id_attesa: int = -1) -> String:
+	if st["attesa"].is_empty():
+		return "nessuna_attesa"
+	var a: Dictionary = st["attesa"]
+	if id_attesa >= 0 and id_attesa != int(a["id"]):
+		return "decisione_scaduta"
+	var err := valida(a, valore)
+	if err != "":
+		return err
+	st["pila"][-1]["v"][a["k"]] = valore
+	st["storia"].append([a["chi"], a["tipo"], valore])
+	st["statistiche"]["azioni"] += 1
+	st["attesa"] = {}
+	avanza()
+	return ""
+
+func valida(a: Dictionary, valore) -> String:
+	match a["tipo"]:
+		"carte":
+			if not (valore is Array):
+				return "formato"
+			var e: Dictionary = a["extra"]
+			if valore.size() < int(e.get("min", 0)) or valore.size() > int(e.get("max", 99)):
+				return "quantita"
+			var resto: Array = a["opz"].duplicate()
+			for x in valore:
+				if not resto.has(x):
+					return "non_disponibile"
+				resto.erase(x)
+			return ""
+		"perdita":
+			if not (valore is Dictionary):
+				return "formato"
+			var e: Dictionary = a["extra"]
+			var t: int = int(valore.get("t", 0))
+			var c: Array = valore.get("c", [])
+			if t < 0 or t > int(e["tesoro"]) or t + c.size() > int(e["n"]):
+				return "quantita"
+			var mano: Array = e["mano"].duplicate()
+			for x in c:
+				if not mano.has(x):
+					return "non_disponibile"
+				mano.erase(x)
+			return ""
+		"paga_merav":
+			return eff.valida_pagamento(a, valore)
+		"numero":
+			if not (valore is int or valore is float):
+				return "formato"
+			if int(valore) < int(a["extra"]["min"]) or int(valore) > int(a["extra"]["max"]):
+				return "quantita"
+			return ""
+		_:
+			for o in a["opz"]:
+				if typeof(o) == typeof(valore) and o == valore:
+					return ""
+				if (o is int or o is float) and (valore is int or valore is float) and int(o) == int(valore):
+					return ""
+			return "non_consentita"
+
+# =====================================================================================
+# REGISTRO
+# =====================================================================================
+
+func log_ev(chiave: String, arg: Array = []) -> void:
+	if silenzioso:
+		return
+	st["registro"].append({"k": chiave, "a": arg, "e": st["epoca"], "t": st["turno"]})
+	if st["registro"].size() > 4000:
+		st["registro"] = st["registro"].slice(-3000)
+
+# =====================================================================================
+# INTERROGAZIONI SULLO STATO
+# =====================================================================================
+
+func civ(c: String) -> Dictionary:
+	return st["civ"][c]
+
+func attive() -> Array:
+	var r := []
+	for c in st["ordine"]:
+		if st["civ"][c]["attiva"]:
+			r.append(c)
+	return r
+
+func n(a: String, f: String) -> int:
+	return int(st["area"].get(a, {}).get(f, 0))
+
+func bianchi_di(a: String, c: String) -> int:
+	return int(st["bianchi"].get(a, {}).get(c, 0))
+
+func forza(a: String, f: String) -> int:
+	return n(a, f) + bianchi_di(a, f)
+
+func fazioni(a: String) -> Array:
+	var r := []
+	for f in st["area"].get(a, {}):
+		if int(st["area"][a][f]) > 0:
+			r.append(f)
+	for c in st["bianchi"].get(a, {}):
+		if int(st["bianchi"][a][c]) > 0 and not r.has(c):
+			r.append(c)
+	return r
+
+func totale(a: String) -> int:
+	var t := 0
+	for f in st["area"].get(a, {}):
+		t += int(st["area"][a][f])
+	return t
+
+func occupa(a: String, c: String) -> bool:
+	return n(a, c) > 0
+
+func controlla(a: String, c: String) -> bool:
+	if n(a, c) <= 0:
+		return false
+	for f in st["area"].get(a, {}):
+		if f != c and int(st["area"][a][f]) > 0:
+			return false
+	return true
+
+func controllore(a: String) -> String:
+	var fs := []
+	for f in st["area"].get(a, {}):
+		if int(st["area"][a][f]) > 0:
+			fs.append(f)
+	return fs[0] if fs.size() == 1 else ""
+
+func e_citta(a: String, c: String) -> bool:
+	return c != FAZ_BARB and Dati.terra(a) and n(a, c) >= 3
+
+func e_insediamento(a: String, c: String) -> bool:
+	return n(a, c) == 2
+
+func contesa(a: String) -> bool:
+	if Dati.profondo(a):
+		return false
+	var fs := fazioni(a)
+	if fs.size() < 2:
+		return false
+	for f in fs:
+		if forza(a, f) >= 2:
+			return true
+	return false
+
+func citta_di(c: String) -> Array:
+	var r := []
+	for a in st["area"]:
+		if e_citta(a, c):
+			r.append(a)
+	return r
+
+func n_citta(c: String) -> int:
+	return citta_di(c).size()
+
+func aree_di(c: String) -> Array:
+	var r := []
+	for a in st["area"]:
+		if n(a, c) > 0:
+			r.append(a)
+	return r
+
+func dischi_mappa(c: String) -> int:
+	var t := 0
+	for a in st["area"]:
+		t += n(a, c)
+	return t
+
+func bloccata(a: String) -> bool:
+	return st["bloccate"].has(a)
+
+func limite(a: String) -> int:
+	if Dati.profondo(a):
+		return 1
+	if Dati.basso(a):
+		return 2
+	if st["fase"] == "competizione":
+		return 999
+	if st["fase"] == "resa":
+		return 3
+	return 4
+
+func puo_mare_profondo(c: String) -> bool:
+	return Dati.MARINARE.has(c) or st["epoca"] >= 4 or st["civ"][c].get("navigatore", false)
+
+## Può la fazione f piazzare un disco in a (limiti di impilamento, mari profondi, cilindri, mappa ridotta)?
+func piazzabile(a: String, f: String, ignora_limite := false) -> bool:
+	if bloccata(a):
+		return false
+	if f != FAZ_BARB:
+		if st["cilindri"].get(a, "") == "superstizione":
+			return false
+		if Dati.profondo(a) and not puo_mare_profondo(f):
+			return false
+		if st["civ"][f]["riserva"] <= 0:
+			return false
+	if Dati.profondo(a) and n(a, f) >= 1:
+		return false
+	if not ignora_limite and not st.get("ignora_limite_aree", []).has(a) and n(a, f) >= limite(a):
+		return false
+	return true
+
+func _neri_sulla_mappa() -> int:
+	var t := 0
+	for a in st["area"]:
+		t += n(a, FAZ_BARB)
+	return t
+
+func avversari(c: String) -> Array:
+	var r := []
+	for x in attive():
+		if x != c:
+			r.append(x)
+	return r
+
+func pos_ordine(c: String) -> int:
+	return st["ordine"].find(c)
+
+## Ordine di risoluzione delle competizioni: da nord-est a sud-ovest (distanza dall'angolo in alto a destra)
+func chiave_ne(a: String) -> float:
+	var p := Dati.centro(a)
+	return Vector2(Dati.larghezza - p.x, p.y).length()
+
+# =====================================================================================
+# MODIFICHE ELEMENTARI
+# =====================================================================================
+
+func metti(a: String, f: String, k: int = 1, ignora_limite := false) -> int:
+	var fatti := 0
+	for i in k:
+		if f == FAZ_BARB and st["neri"] <= 0:
+			if _neri_sulla_mappa() > 0 and not bloccata(a):
+				_prendi_nero_altrove(a)
+			if st["neri"] <= 0:
+				break
+		if not piazzabile(a, f, ignora_limite):
+			break
+		if f == FAZ_BARB:
+			st["neri"] -= 1
+		else:
+			st["civ"][f]["riserva"] -= 1
+		if not st["area"].has(a):
+			st["area"][a] = {}
+		st["area"][a][f] = n(a, f) + 1
+		fatti += 1
+	return fatti
+
+## Regola «limiti dei Barbari»: se mancano dischi neri si prendono da altre aree
+func _prendi_nero_altrove(escludi: String) -> void:
+	var best := ""
+	var bestn := 0
+	for a in st["area"]:
+		if a != escludi and n(a, FAZ_BARB) > bestn:
+			best = a
+			bestn = n(a, FAZ_BARB)
+	if best != "":
+		_togli(best, FAZ_BARB, 1)
+
+func _togli(a: String, f: String, k: int = 1) -> int:
+	var tolti := 0
+	for i in k:
+		if n(a, f) <= 0:
+			break
+		st["area"][a][f] = n(a, f) - 1
+		if st["area"][a][f] == 0:
+			st["area"][a].erase(f)
+			if st["area"][a].is_empty():
+				st["area"].erase(a)
+		if f == FAZ_BARB:
+			st["neri"] += 1
+		else:
+			st["civ"][f]["riserva"] += 1
+		tolti += 1
+	return tolti
+
+func metti_bianco(a: String, c: String, k: int = 1) -> void:
+	if bloccata(a) or Dati.profondo(a):
+		return
+	if not st["bianchi"].has(a):
+		st["bianchi"][a] = {}
+	st["bianchi"][a][c] = bianchi_di(a, c) + k
+	log_ev("log_bianco", [c, a, k])
+
+func togli_bianco(a: String, c: String) -> void:
+	if bianchi_di(a, c) > 0:
+		st["bianchi"][a][c] -= 1
+		if st["bianchi"][a][c] == 0:
+			st["bianchi"][a].erase(c)
+
+func guadagna(c: String, talenti: int) -> void:
+	if talenti == 0:
+		return
+	st["civ"][c]["tesoro"] = max(0, st["civ"][c]["tesoro"] + talenti)
+	log_ev("log_talenti", [c, talenti])
+
+func pv(c: String, k: int) -> void:
+	if k == 0:
+		return
+	st["civ"][c]["pv"] = max(0, st["civ"][c]["pv"] + k)
+	log_ev("log_pv", [c, k])
+
+func elimina_eccessi() -> void:
+	for a in st["area"].keys():
+		for f in st["area"].get(a, {}).keys():
+			var l := limite(a)
+			if st.get("ignora_limite_aree", []).has(a):
+				continue
+			if n(a, f) > l:
+				_togli(a, f, n(a, f) - l)
+
+# =====================================================================================
+# MAZZO E CARTE
+# =====================================================================================
+
+func pesca_una() -> int:
+	if st["mazzo"].is_empty():
+		if st["scarti"].is_empty():
+			return 0
+		st["mazzo"] = st["scarti"].duplicate()
+		st["scarti"] = []
+		mescola(st["mazzo"])
+		log_ev("log_rimescola")
+	return int(st["mazzo"].pop_back())
+
+func scarta(id: int) -> void:
+	st["scarti"].append(id)
+
+func carta_evento(id: int) -> bool:
+	return Dati.carte[id]["evento"]
+
+# =====================================================================================
+# PROCEDURE DI PARTITA
+# =====================================================================================
+
+func _p_partita(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	match f["pc"]:
+		0:
+			f["pc"] = 1
+			chiama("preparazione")
+		1:
+			f["pc"] = 2
+			st["fase"] = "crescita"
+		2:
+			# ciclo dei turni
+			if st["fine"]:
+				fine_proc(f)
+				return
+			st["comp_usate"] = {}
+			for c in st["civ"]:
+				st["civ"][c]["merav_turno"] = false
+				st["civ"][c]["abil_usata"] = false
+				st["civ"][c]["primo_bottino"] = false
+			f["pc"] = 3
+			st["fase"] = "crescita"
+			log_ev("log_turno", [st["epoca"], st["turno"]])
+			chiama("fase_crescita")
+		3:
+			f["pc"] = 4
+			st["fase"] = "carte"
+			chiama("fase_carte")
+		4:
+			f["pc"] = 5
+			st["fase"] = "competizione"
+			chiama("fase_competizione")
+		5:
+			f["pc"] = 6
+			st["fase"] = "resa"
+			chiama("fase_resa")
+		6:
+			_registra_pv()
+			if st["fine"]:
+				fine_proc(f)
+				return
+			if v.get("fine_epoca", false) or st["passo"] == "fine_epoca":
+				v["fine_epoca"] = false
+				st["passo"] = ""
+				f["pc"] = 7
+				st["fase"] = "fine_epoca"
+				chiama("fine_epoca")
+			else:
+				st["turno"] += 1
+				f["pc"] = 2
+		7:
+			if st["fine"]:
+				fine_proc(f)
+				return
+			f["pc"] = 2
+
+func _registra_pv() -> void:
+	var riga := {}
+	for c in st["civ"]:
+		riga[c] = st["civ"][c]["pv"]
+	st["statistiche"]["pv_per_turno"].append({"e": st["epoca"], "t": st["turno"], "pv": riga})
+
+# ------------------------------------------------------------------ preparazione
+
+func _p_preparazione(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	var sc: Dictionary = st["scenario"]
+	match f["pc"]:
+		0:
+			# ordine di turno casuale fra i posti; ogni posto sceglie la civiltà in ordine
+			var posti := []
+			for i in st["posti"].size():
+				posti.append(i)
+			mescola(posti)
+			v["ordine_posti"] = posti
+			v["i"] = 0
+			v["prese"] = []
+			for a in sc.get("barbari", {}):
+				metti(a, FAZ_BARB, int(sc["barbari"][a]), true)
+			f["pc"] = 1
+		1:
+			if v["i"] >= v["ordine_posti"].size():
+				f["pc"] = 3
+				return
+			var posto: int = v["ordine_posti"][v["i"]]
+			var scelta: String = st["posti"][posto].get("civ", "")
+			var disponibili := Scenari.civilta_disponibili(sc, v["prese"])
+			if scelta != "" and disponibili.has(scelta):
+				v["civ_scelta"] = scelta
+				f["pc"] = 2
+				return
+			if disponibili.size() == 1:
+				v["civ_scelta"] = disponibili[0]
+				f["pc"] = 2
+				return
+			f["pc"] = 2
+			chiedi("posto:" + str(posto), "opzione", disponibili, "civ_scelta", "msg_scegli_civ", [st["posti"][posto]["nome"]])
+		2:
+			var posto: int = v["ordine_posti"][v["i"]]
+			var c: String = v["civ_scelta"]
+			v["prese"].append(c)
+			_crea_civ(c, posto)
+			st["ordine"].append(c)
+			v["i"] += 1
+			f["pc"] = 1
+		3:
+			# schieramento iniziale
+			v["j"] = 0
+			f["pc"] = 4
+		4:
+			if v["j"] >= st["ordine"].size():
+				f["pc"] = 6
+				return
+			var c: String = st["ordine"][v["j"]]
+			var schema = Scenari.schieramento(sc, c, st["ordine"].size())
+			if schema is Dictionary:
+				for a in schema:
+					metti(a, c, int(schema[a]), true)
+				v["j"] += 1
+			else:
+				f["pc"] = 5
+				chiama("schieramento_libero", {"civ": c, "n": int(sc.get("dischi_iniziali", 12))})
+		5:
+			v["j"] += 1
+			f["pc"] = 4
+		6:
+			# meraviglie iniziali facoltative degli scenari storici
+			# mazzo: tolti gli Eventi, 5 carte per civiltà messe da parte, Eventi rimescolati nel resto, poi le 5×n sopra
+			var normali := []
+			var eventi := []
+			for id in Dati.carte:
+				if sc.get("senza_carte", []).has(id):
+					continue
+				if carta_evento(id):
+					eventi.append(id)
+				else:
+					normali.append(id)
+			mescola(normali)
+			var k = 5 * st["ordine"].size()
+			var sopra: Array = normali.slice(normali.size() - k)
+			var sotto: Array = normali.slice(0, normali.size() - k)
+			sotto.append_array(eventi)
+			mescola(sotto)
+			st["mazzo"] = sotto + sopra
+			v["j"] = 0
+			f["pc"] = 7
+		7:
+			if v["j"] >= st["ordine"].size():
+				f["pc"] = 8
+				return
+			var c: String = st["ordine"][v["j"]]
+			v["j"] += 1
+			chiama("pesca", {"civ": c, "n": int(st["scenario"].get("mano_iniziale", 5))})
+		8:
+			log_ev("log_inizio", [st["ordine"]])
+			fine_proc(f)
+
+func _crea_civ(c: String, posto: int) -> void:
+	var sc: Dictionary = st["scenario"]
+	var dischi: int = 100 if sc.get("doppi_dischi", false) else 50
+	var colore: String = st["posti"][posto].get("colore", Dati.COLORI[posto % 6])
+	st["civ"][c] = {"id": c, "posto": posto, "attiva": true, "colore": colore,
+		"riserva": dischi - 2, "pronti": 0, "tesoro": 0, "bottino": 0, "pv": 0, "mano": [], "invest": {},
+		"enea": false, "passato": false, "merav_turno": false, "abil_usata": false, "primo_bottino": false,
+		"pesca_meno": 0, "navigatore": false}
+	log_ev("log_sceglie_civ", [st["posti"][posto]["nome"], c])
+
+## Schieramento libero (preparazione standard del Playbook): 12 dischi attorno all'area d'origine
+func _p_schieramento_libero(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	var c: String = v["civ"]
+	var casa: String = Dati.CASA[c]
+	var resto: int = v["n"]
+	var altre_case := []
+	for x in st["civ"]:
+		if x != c:
+			altre_case.append(Dati.CASA[x])
+	var vietata := func(a: String) -> bool:
+		if bloccata(a) or altre_case.has(a):
+			return true
+		for h in altre_case:
+			if Dati.adiacente(a, h):
+				return true
+		return false
+	resto -= metti(casa, c, min(2, resto), true)
+	for a in Dati.adiacenti(casa):
+		if resto > 0 and Dati.terra(a) and not vietata.call(a):
+			resto -= metti(a, c, min(2, resto), true)
+	for a in Dati.adiacenti(casa):
+		if resto > 0 and Dati.basso(a) and not vietata.call(a):
+			resto -= metti(a, c, 1, true)
+	var giri := 0
+	while resto > 0 and giri < 6:
+		giri += 1
+		for a in aree_di(c):
+			for b in Dati.adiacenti(a):
+				if resto <= 0:
+					break
+				if totale(b) == 0 and not vietata.call(b) and (Dati.terra(b) or Dati.basso(b) or puo_mare_profondo(c)):
+					resto -= metti(b, c, min(2 if Dati.terra(b) else 1, resto), true)
+		for a in aree_di(c):
+			if resto > 0 and n(a, c) < (3 if Dati.terra(a) else 2):
+				resto -= metti(a, c, 1, true)
+	fine_proc(f)
+
+# ------------------------------------------------------------------ pesca
+
+## Pesca n carte; gli Eventi pescati si giocano subito (dal numero più alto) e si rimpiazzano.
+func _p_pesca(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	var c: String = v["civ"]
+	match f["pc"]:
+		0:
+			v["eventi"] = []
+			for i in int(v["n"]):
+				var id := pesca_una()
+				if id == 0:
+					break
+				if carta_evento(id):
+					v["eventi"].append(id)
+				else:
+					st["civ"][c]["mano"].append(id)
+			f["pc"] = 1
+		1:
+			if v["eventi"].is_empty():
+				f["pc"] = 3
+				return
+			v["eventi"].sort()
+			var id: int = v["eventi"].pop_back()
+			v["sostituisci"] = int(v.get("sostituisci", 0)) + 1
+			f["pc"] = 2
+			log_ev("log_evento_pescato", [c, id])
+			chiama("evento", {"id": id, "civ": c})
+		2:
+			if st.get("soffio_di_dio", false):
+				# Il soffio di Dio: niente sostituzione, eventi in sospeso scartati
+				for e in v["eventi"]:
+					scarta(e)
+				v["eventi"] = []
+				fine_proc(f)
+				return
+			var id := pesca_una()
+			if id != 0:
+				if carta_evento(id):
+					v["eventi"].append(id)
+				else:
+					st["civ"][c]["mano"].append(id)
+			f["pc"] = 1
+		3:
+			f["pc"] = 4
+			chiama("limite_mano", {"civ": c})
+		4:
+			fine_proc(f)
+
+func _p_limite_mano(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	var c: String = v["civ"]
+	var mano: Array = st["civ"][c]["mano"]
+	var lim: int = int(st["scenario"].get("limite_mano", {}).get(c, LIMITE_MANO))
+	match f["pc"]:
+		0:
+			if mano.size() <= lim:
+				fine_proc(f)
+				return
+			f["pc"] = 1
+			var k := mano.size() - lim
+			chiedi(c, "carte", mano.duplicate(), "via", "msg_scarta_eccesso", [k], {"min": k, "max": k})
+		1:
+			for id in v["via"]:
+				mano.erase(id)
+				scarta(id)
+			log_ev("log_scarta", [c, v["via"].size()])
+			fine_proc(f)
+
+# ------------------------------------------------------------------ eventi
+
+func _p_evento(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	match f["pc"]:
+		0:
+			f["pc"] = 1
+			chiama("c" + str(v["id"]), {"civ": v.get("civ", ""), "id": v["id"], "evento": true}, "esito")
+		1:
+			var id: int = v["id"]
+			var leg: String = Dati.carte[id]["legenda"]
+			if v.get("esito", "") == "rimossa":
+				st["rimosse"].append(id)
+			elif leg == "A":
+				st["accantonate"].append(id)
+			else:
+				scarta(id)
+			fine_proc(f)
+
+# ------------------------------------------------------------------ fase di crescita
+
+func _p_fase_crescita(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	match f["pc"]:
+		0:
+			v["i"] = 0
+			f["pc"] = 1
+		1:
+			var att := attive()
+			if v["i"] >= att.size():
+				fine_proc(f)
+				return
+			var c: String = att[v["i"]]
+			v["i"] += 1
+			st["civ_corrente"] = c
+			chiama("crescita_civ", {"civ": c})
+
+func _p_crescita_civ(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	var c: String = v["civ"]
+	var C: Dictionary = st["civ"][c]
+	match f["pc"]:
+		0:
+			st["passo"] = "ritiro"
+			v["supply_iniziale"] = C["riserva"]
+			f["pc"] = 1
+		1:
+			# Ritiro: togli dischi non di Città
+			var opz := [""]
+			for a in aree_di(c):
+				if not e_citta(a, c):
+					opz.append(a)
+			if opz.size() == 1:
+				f["pc"] = 3
+				return
+			f["pc"] = 2
+			chiedi(c, "area", opz, "rit", "msg_ritiro")
+		2:
+			if v["rit"] == "":
+				f["pc"] = 3
+				return
+			_togli(v["rit"], c, 1)
+			log_ev("log_ritiro", [c, v["rit"]])
+			f["pc"] = 1
+		3:
+			st["passo"] = "acquisizione"
+			var k := acquisizione_base(c)
+			var minimo: int = int(st["scenario"].get("crescita_minima", {}).get(c, 3))
+			if v["supply_iniziale"] <= 2:
+				k = min(k, C["riserva"])
+			else:
+				k = max(k, minimo)
+			k = min(k, C["riserva"])
+			C["riserva"] -= k
+			C["pronti"] += k
+			log_ev("log_acquisizione", [c, k])
+			f["pc"] = 4
+			chiama("abilita_acquisizione", {"civ": c})
+		4:
+			f["pc"] = 5
+			chiama("merav_crescita", {"civ": c})
+		5:
+			# Reinsediamento: 1 disco da qualsiasi Città ai Pronti
+			st["passo"] = "reinsediamento"
+			v["citta"] = citta_di(c)
+			f["pc"] = 6
+		6:
+			var opz := [""]
+			for a in v["citta"]:
+				opz.append(a)
+			if opz.size() == 1:
+				f["pc"] = 8
+				return
+			f["pc"] = 7
+			chiedi(c, "area", opz, "reins", "msg_reinsediamento")
+		7:
+			if v["reins"] == "":
+				f["pc"] = 8
+				return
+			_togli(v["reins"], c, 1)
+			C["riserva"] -= 1
+			C["pronti"] += 1
+			v["citta"].erase(v["reins"])
+			log_ev("log_reinsediamento", [c, v["reins"]])
+			f["pc"] = 6
+		8:
+			st["passo"] = "schieramento"
+			f["pc"] = 9
+			chiama("abilita_schieramento", {"civ": c})
+		9:
+			f["pc"] = 10
+			chiama("schiera", {"civ": c})
+		10:
+			# fine della Fase di Crescita: Saga eroica
+			f["pc"] = 11
+			if C["invest"].has("25") and C["attiva"]:
+				chiama("c25", {"civ": c, "id": 25, "fine_crescita": true})
+		11:
+			st["passo"] = ""
+			fine_proc(f)
+
+func acquisizione_base(c: String) -> int:
+	var k := 0
+	var mari := 0
+	var vicini := {}
+	for a in aree_di(c):
+		if Dati.terra(a) and n(a, c) == 2:
+			k += 1
+		if Dati.basso(a):
+			mari += 1
+		if Dati.terra(a) or Dati.basso(a):
+			var zona: Array = [a] + Dati.adiacenti(a)
+			for b in zona:
+				for x in st["area"].get(b, {}):
+					if x != c and x != FAZ_BARB and st["civ"].has(x) and st["civ"][x]["attiva"]:
+						vicini[x] = true
+	k += mari / 2
+	k += vicini.size()
+	return k
+
+## Dove può schierare un disco Pronto
+func aree_schieramento(c: String) -> Array:
+	var r := {}
+	if dischi_mappa(c) == 0:
+		var casa: String = Dati.CASA[c]
+		for a in [casa] + Dati.adiacenti(casa):
+			if piazzabile(a, c):
+				r[a] = true
+		return r.keys()
+	for a in aree_di(c):
+		var ctrl := controlla(a, c)
+		var cont := contesa(a)
+		if ctrl or cont:
+			if piazzabile(a, c):
+				r[a] = true
+		var espande := ctrl
+		if cont:
+			espande = true
+			for x in fazioni(a):
+				if x != c and n(a, x) > n(a, c):
+					espande = false
+		if espande:
+			for b in Dati.adiacenti(a):
+				if not r.has(b) and piazzabile(b, c):
+					r[b] = true
+	return r.keys()
+
+func _p_schiera(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	var c: String = v["civ"]
+	var C: Dictionary = st["civ"][c]
+	match f["pc"]:
+		0:
+			if C["pronti"] <= 0:
+				f["pc"] = 2
+				return
+			var opz := aree_schieramento(c)
+			if opz.is_empty():
+				f["pc"] = 2
+				return
+			opz.append("")
+			f["pc"] = 1
+			chiedi(c, "area", opz, "dove", "msg_schiera", [C["pronti"]])
+		1:
+			if v["dove"] == "":
+				f["pc"] = 2
+				return
+			C["pronti"] -= 1
+			C["riserva"] += 1
+			metti(v["dove"], c, 1)
+			log_ev("log_schiera", [c, v["dove"]])
+			f["pc"] = 0
+		2:
+			if C["pronti"] > 0:
+				C["riserva"] += C["pronti"]
+				C["pronti"] = 0
+			fine_proc(f)
+
+# ------------------------------------------------------------------ fase delle carte
+
+func carte_giocabili(c: String) -> Array:
+	var r := []
+	for id in st["civ"][c]["mano"]:
+		var k: Dictionary = Dati.carte[id]
+		if k["competizione"] or k["negazione"] or k["evento"]:
+			continue
+		if id == 38:
+			continue
+		if id == 95 and merav_attive().is_empty():
+			continue
+		if not r.has(id):
+			r.append(id)
+	return r
+
+func merav_attive() -> Array:
+	var r := []
+	for w in st["merav"]:
+		if st["merav"][w]["stato"] == "costruita":
+			r.append(int(w))
+	return r
+
+func _p_fase_carte(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	match f["pc"]:
+		0:
+			for c in st["civ"]:
+				st["civ"][c]["passato"] = false
+			v["i"] = 0
+			f["pc"] = 1
+		1:
+			var att := attive()
+			var tutti := true
+			for c in att:
+				if not st["civ"][c]["passato"]:
+					tutti = false
+			if tutti or att.is_empty():
+				fine_proc(f)
+				return
+			var c: String = att[v["i"] % att.size()]
+			v["i"] += 1
+			if st["civ"][c]["passato"]:
+				return
+			st["civ_corrente"] = c
+			var opz := ["passa"]
+			for id in carte_giocabili(c):
+				opz.append("carta:" + str(id))
+			if not st["civ"][c]["merav_turno"]:
+				for w in eff.merav_costruibili(c):
+					opz.append("merav:" + str(w))
+			v["chi"] = c
+			f["pc"] = 2
+			chiedi(c, "opzione", opz, "mossa", "msg_turno_carte")
+		2:
+			var c: String = v["chi"]
+			var m: String = v["mossa"]
+			f["pc"] = 1
+			if m == "passa":
+				st["civ"][c]["passato"] = true
+				log_ev("log_passa", [c])
+			elif m.begins_with("carta:"):
+				chiama("gioca", {"civ": c, "id": int(m.substr(6))})
+			elif m.begins_with("merav:"):
+				chiama("costruisci", {"civ": c, "w": int(m.substr(6))})
+
+## Gioca una carta Fato dalla mano (non Competizione)
+func _p_gioca(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	var c: String = v["civ"]
+	var id: int = v["id"]
+	match f["pc"]:
+		0:
+			st["civ"][c]["mano"].erase(id)
+			log_ev("log_gioca", [c, id])
+			f["pc"] = 1
+			chiama("c" + str(id), {"civ": c, "id": id}, "esito")
+		1:
+			var esito = v.get("esito", "")
+			var leg: String = Dati.carte[id]["legenda"]
+			if esito == "investita":
+				pass
+			elif esito == "rimossa":
+				st["rimosse"].append(id)
+			elif esito == "mazzo":
+				pass
+			elif esito == "annullata" or esito == "":
+				if esito == "annullata" or leg == "" or leg == "X":
+					scarta(id)
+				elif leg == "S":
+					st["mazzo"].append(id)
+					mescola(st["mazzo"])
+				elif leg == "A":
+					st["accantonate"].append(id)
+				elif leg == "R":
+					st["rimosse"].append(id)
+				else:
+					scarta(id)
+			fine_proc(f)
+
+## Costruzione di una Meraviglia
+func _p_costruisci(f: Dictionary) -> void:
+	eff.costruisci(f)
+
+# ------------------------------------------------------------------ negazione
+
+func valida_negazione(neg: int, bersaglio: Dictionary) -> bool:
+	var tipo: String = bersaglio.get("tipo", "carta")
+	var id: int = int(bersaglio.get("id", 0))
+	if tipo == "merav":
+		return neg == 19
+	if id == 103:
+		return false
+	var k: Dictionary = Dati.carte[id]
+	match neg:
+		8, 15:
+			return k["grande_personaggio"]
+		50:
+			return not k["evento"]
+		54:
+			return not k["investimento"]
+		65:
+			return Effetti.PIAZZA_RIMUOVE.has(id)
+		66:
+			return Effetti.DUE_O_PIU.has(id)
+		68:
+			return true
+		96:
+			return Effetti.RIMUOVE_DUE.has(id) and not bersaglio.get("guaritore", false)
+	return false
+
+func negazioni_valide(c: String, bersaglio: Dictionary) -> Array:
+	var r := []
+	for id in st["civ"][c]["mano"]:
+		if Dati.carte[id]["negazione"] and valida_negazione(id, bersaglio) and not r.has(id):
+			r.append(id)
+	return r
+
+## Finestra di risposta: v.bersaglio = {tipo, id, civ}. Ritorna true se il bersaglio è annullato.
+func _p_negazione(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	var b: Dictionary = v["bersaglio"]
+	match f["pc"]:
+		0:
+			v["coda"] = []
+			var att := attive()
+			var p := att.find(b.get("civ", ""))
+			for i in att.size():
+				var c: String = att[(p + 1 + i) % att.size()] if p >= 0 else att[i]
+				if c != b.get("civ", ""):
+					v["coda"].append(c)
+			v["annullata"] = false
+			f["pc"] = 1
+		1:
+			if v["coda"].is_empty() or v["annullata"]:
+				fine_proc(f, v["annullata"])
+				return
+			var c: String = v["coda"][0]
+			var valide := negazioni_valide(c, b)
+			if valide.is_empty():
+				v["coda"].pop_front()
+				return
+			v["chi"] = c
+			f["pc"] = 2
+			chiedi(c, "carta", [0] + valide, "neg", "msg_nega", [b.get("civ", ""), b.get("id", 0), b.get("tipo", "carta")])
+		2:
+			var c: String = v["chi"]
+			var neg: int = int(v["neg"])
+			if neg == 0:
+				v["coda"].pop_front()
+				f["pc"] = 1
+				return
+			st["civ"][c]["mano"].erase(neg)
+			log_ev("log_nega", [c, neg, b.get("id", 0)])
+			v["carta_neg"] = neg
+			f["pc"] = 3
+			chiama("negazione", {"bersaglio": {"tipo": "carta", "id": neg, "civ": c}}, "neg_annullata")
+		3:
+			var c: String = v["chi"]
+			var neg: int = v["carta_neg"]
+			if v["neg_annullata"]:
+				scarta(neg)
+				log_ev("log_negazione_annullata", [neg])
+				v["coda"].pop_front()
+				f["pc"] = 1
+				return
+			# la carta di risposta ha effetto
+			if neg == 96:
+				b["guaritore"] = true
+				st["riduzione_rimozioni"] = int(st.get("riduzione_rimozioni", 0)) + 2
+				scarta(96)
+				v["coda"].pop_front()
+				f["pc"] = 1
+				return
+			v["annullata"] = true
+			if neg == 68:
+				st["mazzo"].append(68)
+				st["mazzo"].append_array(st["scarti"])
+				st["scarti"] = []
+				mescola(st["mazzo"])
+				v["sign"] = true
+			else:
+				scarta(neg)
+			if neg == 50:
+				guadagna(c, 1)
+			if neg == 65:
+				f["pc"] = 4
+				chiama("piazza", {"civ": c, "n": 1, "filtro": "occupate", "msg": "msg_profeta"})
+				return
+			fine_proc(f, true)
+		4:
+			fine_proc(f, true)
+
+# ------------------------------------------------------------------ rimozioni con perdita alternativa
+
+## v.voci = [[area, fazione, quanti], ...]; v.sostituzione (bool, default true); v.causa
+func _p_rimuovi(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	match f["pc"]:
+		0:
+			# Guaritore: la carta rimuove 2 dischi in meno
+			var rid: int = int(st.get("riduzione_rimozioni", 0))
+			var voci := []
+			for x in v["voci"]:
+				var q: int = min(int(x[2]), n(x[0], x[1]))
+				if rid > 0 and q > 0:
+					var t: int = min(rid, q)
+					q -= t
+					rid -= t
+				if q > 0:
+					voci.append([x[0], x[1], q])
+			st["riduzione_rimozioni"] = rid
+			# in ordine di turno; i Barbari non sostituiscono
+			voci.sort_custom(func(p, q): return _ordine_faz(p[1]) < _ordine_faz(q[1]))
+			v["coda"] = voci
+			v["tolti"] = {}
+			f["pc"] = 1
+		1:
+			if v["coda"].is_empty():
+				fine_proc(f, v["tolti"])
+				return
+			var x: Array = v["coda"][0]
+			var a: String = x[0]
+			var fz: String = x[1]
+			var q: int = min(int(x[2]), n(a, fz))
+			if q <= 0:
+				v["coda"].pop_front()
+				return
+			if fz != FAZ_BARB and v.get("sostituzione", true) and puo_sostituire(fz, a):
+				var C: Dictionary = st["civ"][fz]
+				f["pc"] = 2
+				chiedi(fz, "perdita", [], "sost", "msg_perdita", [a, q],
+					{"n": q, "tesoro": C["tesoro"], "mano": C["mano"].duplicate(), "area": a})
+				return
+			v["sost"] = {"t": 0, "c": []}
+			f["pc"] = 2
+		2:
+			var x: Array = v["coda"].pop_front()
+			var a: String = x[0]
+			var fz: String = x[1]
+			var q: int = min(int(x[2]), n(a, fz))
+			var s: Dictionary = v["sost"]
+			var salvati := 0
+			if fz != FAZ_BARB:
+				var t: int = int(s.get("t", 0))
+				if t > 0:
+					st["civ"][fz]["tesoro"] -= t
+					salvati += t
+				for id in s.get("c", []):
+					st["civ"][fz]["mano"].erase(id)
+					scarta(id)
+					salvati += 1
+				if salvati > 0:
+					log_ev("log_sostituisce", [fz, salvati, t])
+			var via: int = max(0, q - salvati)
+			var tolti := _togli(a, fz, via)
+			if tolti > 0:
+				log_ev("log_rimossi", [fz, a, tolti])
+			v["tolti"][fz] = int(v["tolti"].get(fz, 0)) + tolti
+			f["pc"] = 1
+
+func _ordine_faz(fz: String) -> int:
+	if fz == FAZ_BARB:
+		return 99
+	var p := pos_ordine(fz)
+	return p if p >= 0 else 50
+
+func puo_sostituire(c: String, a: String) -> bool:
+	var C: Dictionary = st["civ"][c]
+	if C["tesoro"] <= 0 and C["mano"].is_empty():
+		return false
+	if st.get("blocco_sostituzione", {}).get(c, false):
+		return false
+	if st["comando"].get(a, "") == c:
+		return false
+	return true
+
+# ------------------------------------------------------------------ piazzamenti generici
+
+## v.civ, v.n (quanti), v.filtro, v.fazione (chi piazza: default civ), v.facoltativo, v.distinte, v.stessa_area, v.msg
+func _p_piazza(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	var c: String = v["civ"]
+	var fz: String = v.get("fazione", c)
+	match f["pc"]:
+		0:
+			v["fatti"] = 0
+			v["usate"] = []
+			f["pc"] = 1
+		1:
+			if v["fatti"] >= int(v["n"]):
+				fine_proc(f, v["usate"])
+				return
+			var opz := eff.aree_filtro(c, fz, v.get("filtro", "ovunque"), v)
+			if v.get("distinte", false):
+				for u in v["usate"]:
+					opz.erase(u)
+			if v.get("stessa_area", false) and v["usate"].size() > 0:
+				opz = [v["usate"][0]] if piazzabile(v["usate"][0], fz, v.get("ignora_limite", false)) else []
+			if opz.is_empty():
+				fine_proc(f, v["usate"])
+				return
+			if v.get("facoltativo", true):
+				opz.append("")
+			f["pc"] = 2
+			chiedi(c, "area", opz, "dove", v.get("msg", "msg_piazza"), [int(v["n"]) - v["fatti"], fz])
+		2:
+			if v["dove"] == "":
+				fine_proc(f, v["usate"])
+				return
+			var a: String = v["dove"]
+			if metti(a, fz, 1, v.get("ignora_limite", false)) > 0:
+				log_ev("log_piazza", [fz, a])
+				if not v["usate"].has(a):
+					v["usate"].append(a)
+			v["fatti"] += 1
+			f["pc"] = 1
+
+# ------------------------------------------------------------------ fase di competizione
+
+func _p_fase_competizione(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	match f["pc"]:
+		0:
+			st["comp_fatte"] = []
+			st["blocco_sostituzione"] = {}
+			st["corazzati"] = {}
+			st["triremi"] = {}
+			st["speronamento"] = {}
+			v["i"] = 0
+			f["pc"] = 1
+		1:
+			# Traditore: solo all'inizio della Fase di Competizione, in ordine di turno
+			var att := attive()
+			if v["i"] >= att.size():
+				f["pc"] = 3
+				return
+			var c: String = att[v["i"]]
+			v["i"] += 1
+			if st["civ"][c]["mano"].has(45) and not eff.aree_traditore(c).is_empty():
+				v["chi"] = c
+				f["pc"] = 2
+				chiedi(c, "carta", [0, 45], "trad", "msg_traditore")
+		2:
+			f["pc"] = 1
+			if int(v["trad"]) == 45:
+				chiama("gioca_comp", {"civ": v["chi"], "id": 45, "area": ""})
+		3:
+			var prossima := _prossima_contesa()
+			if prossima == "":
+				f["pc"] = 4
+				return
+			st["comp_fatte"].append(prossima)
+			st["comp_area"] = prossima
+			chiama("competizione", {"a": prossima})
+		4:
+			# fine fase: bottino al tesoro, via i bianchi, cilindri di Superstizione e di Dominio dei mari
+			for c in st["civ"]:
+				st["civ"][c]["tesoro"] += st["civ"][c]["bottino"]
+				st["civ"][c]["bottino"] = 0
+			st["bianchi"] = {}
+			for a in st["cilindri"].keys():
+				if st["cilindri"][a] == "superstizione_attiva":
+					st["cilindri"].erase(a)
+				elif st["cilindri"][a] == "superstizione":
+					st["cilindri"][a] = "superstizione_attiva"
+			for a in st["cilindri"].keys():
+				if st["cilindri"][a] == "superstizione_attiva":
+					st["cilindri"].erase(a)
+			st["comando"] = {}
+			st["blocco_sostituzione"] = {}
+			st["comp_area"] = ""
+			fine_proc(f)
+
+func _prossima_contesa() -> String:
+	var best := ""
+	var bk := INF
+	for a in st["area"]:
+		if st["comp_fatte"].has(a) or not contesa(a):
+			continue
+		var k := chiave_ne(a)
+		if k < bk:
+			bk = k
+			best = a
+	for a in st["bianchi"]:
+		if best == a or st["comp_fatte"].has(a) or not contesa(a):
+			continue
+		var k := chiave_ne(a)
+		if k < bk:
+			bk = k
+			best = a
+	return best
+
+## Una competizione in un'area
+func _p_competizione(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	var a: String = v["a"]
+	match f["pc"]:
+		0:
+			log_ev("log_competizione", [a])
+			v["giocate"] = []     # [[civ, id], ...]
+			v["annunci"] = []     # [[civ, "abilita"|"tempio"], ...]
+			v["i"] = 0
+			v["tolti_tot"] = {}
+			st["blocco_sostituzione"] = {}
+			f["pc"] = 1
+		1:
+			# passo 1: in ordine di turno carte Competizione coperte e annunci
+			var att := attive()
+			if v["i"] >= att.size():
+				f["pc"] = 5
+				return
+			var c: String = att[v["i"]]
+			v["chi"] = c
+			v["i"] += 1
+			var giocabili := eff.comp_giocabili(c, a) if forza(a, c) > 0 else []
+			if giocabili.is_empty():
+				f["pc"] = 3
+				return
+			f["pc"] = 2
+			chiedi(c, "carte", giocabili, "scelte", "msg_comp_carte", [a], {"min": 0, "max": giocabili.size()})
+		2:
+			var c: String = v["chi"]
+			for id in v["scelte"]:
+				st["civ"][c]["mano"].erase(id)
+				v["giocate"].append([c, id])
+			f["pc"] = 3
+		3:
+			var c: String = v["chi"]
+			if eff.abilita_comp_disponibile(c, a):
+				f["pc"] = 4
+				chiedi(c, "opzione", ["si", "no"], "abil", "msg_abilita_comp", [c, a])
+				return
+			v["abil"] = "no"
+			f["pc"] = 4
+		4:
+			var c: String = v["chi"]
+			if v["abil"] == "si":
+				v["annunci"].append([c, "abilita"])
+				st["civ"][c]["abil_usata"] = true
+			if eff.tempio_disponibile(c, a):
+				v["tempio_chi"] = c
+				f["pc"] = 41
+				chiedi(c, "opzione", ["si", "no"], "tempio", "msg_tempio", [a])
+				return
+			f["pc"] = 1
+		41:
+			if v["tempio"] == "si":
+				v["annunci"].append([v["tempio_chi"], "tempio"])
+				st["comp_usate"]["tempio"] = true
+			f["pc"] = 1
+		5:
+			# passo 2: rivelazione e risposte
+			for g in v["giocate"]:
+				log_ev("log_rivela_comp", [g[0], g[1], a])
+			v["j"] = 0
+			v["valide"] = []
+			f["pc"] = 6
+		6:
+			if v["j"] >= v["giocate"].size():
+				f["pc"] = 8
+				return
+			var g: Array = v["giocate"][v["j"]]
+			v["j"] += 1
+			f["pc"] = 7
+			chiama("negazione", {"bersaglio": {"tipo": "comp", "id": g[1], "civ": g[0]}}, "neg_esito")
+		7:
+			var g: Array = v["giocate"][v["j"] - 1]
+			if v["neg_esito"]:
+				scarta(g[1])
+			else:
+				v["valide"].append(g)
+			f["pc"] = 6
+		8:
+			# Capitano: chi non è coinvolto, dopo la rivelazione
+			v["k"] = 0
+			f["pc"] = 9
+		9:
+			var att := attive()
+			if v["k"] >= att.size():
+				f["pc"] = 11
+				return
+			var c: String = att[v["k"]]
+			v["k"] += 1
+			if forza(a, c) == 0 and st["civ"][c]["mano"].has(61):
+				v["cap_chi"] = c
+				f["pc"] = 10
+				chiedi(c, "carta", [0, 61], "cap", "msg_capitano", [a])
+		10:
+			f["pc"] = 9
+			if int(v["cap"]) == 61:
+				chiama("gioca_comp", {"civ": v["cap_chi"], "id": 61, "area": a})
+		11:
+			# passo 3: risoluzione in ordine di turno: Meraviglie, abilità, carte
+			v["coda"] = []
+			for c in attive():
+				for x in v["annunci"]:
+					if x[0] == c and x[1] == "tempio":
+						v["coda"].append(["tempio", c])
+			for c in attive():
+				for x in v["annunci"]:
+					if x[0] == c and x[1] == "abilita":
+						v["coda"].append(["abilita", c])
+			for c in attive():
+				for g in v["valide"]:
+					if g[0] == c:
+						v["coda"].append(["carta", c, g[1]])
+			f["pc"] = 12
+		12:
+			if v["coda"].is_empty():
+				f["pc"] = 14
+				return
+			var x: Array = v["coda"].pop_front()
+			f["pc"] = 13
+			match x[0]:
+				"tempio":
+					chiama("tempio", {"civ": x[1], "a": a})
+				"abilita":
+					chiama("abilita_comp", {"civ": x[1], "a": a})
+				"carta":
+					chiama("c" + str(x[2]), {"civ": x[1], "id": x[2], "area": a, "comp": true}, "esito")
+					v["ultima_carta"] = x[2]
+					v["carta_in_corso"] = true
+		13:
+			if v.get("carta_in_corso", false):
+				v["carta_in_corso"] = false
+				var id: int = v["ultima_carta"]
+				if v.get("esito", "") != "rimossa":
+					scarta(id)
+			f["pc"] = 12
+		14:
+			# passi 4-5: round di perdite
+			v["round"] = 0
+			f["pc"] = 15
+		15:
+			if not contesa(a):
+				f["pc"] = 20
+				return
+			v["round"] += 1
+			if v["round"] > 60:
+				f["pc"] = 20
+				return
+			f["pc"] = 16
+			chiama("round", {"a": a, "round": v["round"]}, "esito_round")
+		16:
+			var tolti: Dictionary = v.get("esito_round", {})
+			for fz in tolti:
+				v["tolti_tot"][fz] = int(v["tolti_tot"].get(fz, 0)) + int(tolti[fz])
+			f["pc"] = 15
+		20:
+			# passo 6: bottino
+			if Dati.terra(a):
+				var padrone := controllore(a)
+				if padrone != "" and padrone != FAZ_BARB:
+					var saccheggio := false
+					for fz in v["tolti_tot"]:
+						if fz != padrone and fz != FAZ_BARB and int(v["tolti_tot"][fz]) >= 3:
+							saccheggio = true
+					if saccheggio:
+						var t := 1
+						if padrone == "micene" and not st["civ"]["micene"]["primo_bottino"]:
+							t = 2
+						st["civ"][padrone]["primo_bottino"] = true
+						st["civ"][padrone]["bottino"] += t
+						pv(padrone, 1)
+						log_ev("log_bottino", [padrone, a, t])
+			st["blocco_sostituzione"] = {}
+			fine_proc(f)
+
+## Un round di perdite: ogni fazione perde 1 disco, dalle più piccole alle più grandi.
+func _p_round(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	var a: String = v["a"]
+	match f["pc"]:
+		0:
+			var fs := fazioni(a)
+			var gruppi := {}
+			for fz in fs:
+				var k := forza(a, fz)
+				if not gruppi.has(k):
+					gruppi[k] = []
+				gruppi[k].append(fz)
+			var chiavi := gruppi.keys()
+			chiavi.sort()
+			v["gruppi"] = []
+			for k in chiavi:
+				var g: Array = gruppi[k]
+				g.sort_custom(func(p, q): return _ordine_faz(p) < _ordine_faz(q))
+				v["gruppi"].append(g)
+			v["tolti"] = {}
+			v["g"] = 0
+			v["m"] = 0
+			# Velocità di speronamento: estrazione all'inizio del round
+			v["salvi"] = {}
+			for fz in fs:
+				if st["corazzati"].get(a + ":" + fz, 0) >= int(v["round"]):
+					v["salvi"][fz] = true
+				if int(v["round"]) == 1 and st["triremi"].get(a + ":" + fz, false):
+					v["salvi"][fz] = true
+				if Dati.mare(a) and st["speronamento"].get(fz, false):
+					if casuale(2) == 0:
+						v["salvi"][fz] = true
+						log_ev("log_speronamento_salvo", [fz, a])
+			f["pc"] = 1
+		1:
+			if v["g"] >= v["gruppi"].size():
+				fine_proc(f, v["tolti"])
+				return
+			var g: Array = v["gruppi"][v["g"]]
+			if v["m"] >= g.size():
+				v["g"] += 1
+				v["m"] = 0
+				# condizioni di arresto immediato
+				if _arresto(a):
+					fine_proc(f, v["tolti"])
+				return
+			var fz: String = g[v["m"]]
+			v["m"] += 1
+			if forza(a, fz) <= 0 or v["salvi"].has(fz):
+				return
+			if fz != FAZ_BARB and bianchi_di(a, fz) > 0:
+				togli_bianco(a, fz)
+				log_ev("log_perde_bianco", [fz, a])
+				return
+			v["corrente"] = fz
+			f["pc"] = 2
+			chiama("rimuovi", {"voci": [[a, fz, 1]], "causa": "competizione"}, "r")
+		2:
+			var r: Dictionary = v.get("r", {})
+			for fz in r:
+				v["tolti"][fz] = int(v["tolti"].get(fz, 0)) + int(r[fz])
+			f["pc"] = 1
+
+func _arresto(a: String) -> bool:
+	var fs := fazioni(a)
+	if fs.size() <= 1:
+		return true
+	for fz in fs:
+		if forza(a, fz) > 1:
+			return false
+	return true
+
+## Carta Competizione giocata fuori dalla procedura normale (Traditore, Capitano)
+func _p_gioca_comp(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	match f["pc"]:
+		0:
+			st["civ"][v["civ"]]["mano"].erase(int(v["id"]))
+			log_ev("log_gioca", [v["civ"], v["id"]])
+			f["pc"] = 1
+			chiama("negazione", {"bersaglio": {"tipo": "comp", "id": v["id"], "civ": v["civ"]}}, "neg")
+		1:
+			if v["neg"]:
+				scarta(int(v["id"]))
+				fine_proc(f)
+				return
+			f["pc"] = 2
+			chiama("c" + str(v["id"]), {"civ": v["civ"], "id": v["id"], "area": v["area"], "comp": true, "senza_negazione": true})
+		2:
+			scarta(int(v["id"]))
+			fine_proc(f)
+
+func _p_tempio(f: Dictionary) -> void:
+	eff.tempio(f)
+
+func _p_abilita_comp(f: Dictionary) -> void:
+	eff.abilita_comp(f)
+
+func _p_abilita_acquisizione(f: Dictionary) -> void:
+	eff.abilita_acquisizione(f)
+
+func _p_abilita_schieramento(f: Dictionary) -> void:
+	eff.abilita_schieramento(f)
+
+func _p_merav_crescita(f: Dictionary) -> void:
+	eff.merav_crescita(f)
+
+# ------------------------------------------------------------------ fase di resa dei conti
+
+func _p_fase_resa(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	match f["pc"]:
+		0:
+			st["ignora_limite_aree"] = []
+			elimina_eccessi()
+			st["passo"] = "dominio"
+			f["pc"] = 1
+			chiama("dominio")
+		1:
+			st["passo"] = "vittoria"
+			for c in attive():
+				var k := n_citta(c)
+				for w in st["merav"]:
+					var m: Dictionary = st["merav"][w]
+					if m["stato"] == "costruita" and m["civ"] == c and occupa(m["area"], c):
+						k += 1
+				if c == "minosse":
+					var mc := 0
+					for a in aree_di(c):
+						if Dati.basso(a) and controlla(a, c):
+							mc += 1
+					k += mc / 3
+				if c == "fenicia":
+					var mo := 0
+					for a in aree_di(c):
+						if Dati.basso(a):
+							mo += 1
+					k += mo / 4
+				pv(c, k)
+			f["pc"] = 2
+		2:
+			st["passo"] = "ordine"
+			f["pc"] = 3
+			chiama("riordina")
+		3:
+			st["passo"] = "enea"
+			f["pc"] = 4
+			chiama("enea")
+		4:
+			st["passo"] = "morte_improvvisa"
+			if st["tempo_avanza"] or (int(st["turno"]) >= 4):
+				st["tempo_avanza"] = false
+				st["passo"] = "fine_epoca"
+				fine_proc(f)
+				return
+			if int(st["turno"]) == 1 or st["scenario"].get("senza_morte_improvvisa", false):
+				f["pc"] = 6
+				return
+			f["pc"] = 5
+			chiama("morte_improvvisa", {}, "finisce")
+		5:
+			if v.get("finisce", false):
+				st["passo"] = "fine_epoca"
+				fine_proc(f)
+				return
+			f["pc"] = 6
+		6:
+			st["passo"] = "pesca"
+			f["pc"] = 7
+			chiama("passo_pesca")
+		7:
+			if st.get("soffio_di_dio", false):
+				st["soffio_di_dio"] = false
+			st["passo"] = ""
+			fine_proc(f)
+
+func _p_dominio(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	match f["pc"]:
+		0:
+			v["voci"] = []
+			for a in Dati.elenco_aree:
+				if not Dati.basso(a):
+					continue
+				var c := dominatore(a)
+				if c == "":
+					continue
+				for fz in fazioni(a):
+					if fz != c and n(a, fz) > 0:
+						v["voci"].append([a, fz, n(a, fz)])
+				log_ev("log_dominio", [c, a])
+			f["pc"] = 1
+			if not v["voci"].is_empty():
+				chiama("rimuovi", {"voci": v["voci"], "causa": "dominio"})
+		1:
+			fine_proc(f)
+
+## Civiltà che domina un mare basso (lo occupa e controlla tutte le terre adiacenti), oppure ""
+func dominatore(a: String) -> String:
+	var cand := []
+	for fz in fazioni(a):
+		if fz != FAZ_BARB and n(a, fz) > 0:
+			cand.append(fz)
+	for c in cand:
+		var ok := true
+		var terre := 0
+		for b in Dati.adiacenti(a):
+			if Dati.terra(b) and not bloccata(b):
+				terre += 1
+				if not controlla(b, c):
+					ok = false
+					break
+		if ok and terre > 0:
+			return c
+	return ""
+
+func _p_riordina(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	match f["pc"]:
+		0:
+			var att := attive()
+			var gruppi := {}
+			for c in att:
+				var k := n_citta(c)
+				if not gruppi.has(k):
+					gruppi[k] = []
+				gruppi[k].append(c)
+			var chiavi := gruppi.keys()
+			chiavi.sort()
+			chiavi.reverse()
+			v["gruppi"] = []
+			for k in chiavi:
+				v["gruppi"].append(gruppi[k])
+			v["nuovo"] = []
+			v["g"] = 0
+			f["pc"] = 1
+		1:
+			if v["g"] >= v["gruppi"].size():
+				var resto := []
+				for c in st["ordine"]:
+					if not v["nuovo"].has(c):
+						resto.append(c)
+				st["ordine"] = v["nuovo"] + resto
+				log_ev("log_ordine", [st["ordine"]])
+				fine_proc(f)
+				return
+			var g: Array = v["gruppi"][v["g"]]
+			if g.size() == 1:
+				v["nuovo"].append(g[0])
+				v["g"] += 1
+				return
+			# parità: la civiltà con meno PV sceglie la posizione; a parità di PV a caso
+			g.sort_custom(func(p, q): return st["civ"][p]["pv"] < st["civ"][q]["pv"] or (st["civ"][p]["pv"] == st["civ"][q]["pv"] and p < q))
+			var minimi := []
+			for c in g:
+				if st["civ"][c]["pv"] == st["civ"][g[0]]["pv"]:
+					minimi.append(c)
+			if minimi.size() > 1:
+				var c0: String = minimi[casuale(minimi.size())]
+				g.erase(c0)
+				g.push_front(c0)
+			v["chi"] = g[0]
+			v["gruppo"] = g
+			var opz := []
+			for i in g.size():
+				opz.append(str(i + 1))
+			f["pc"] = 2
+			chiedi(g[0], "opzione", opz, "pos", "msg_posizione_ordine", [g.size()])
+		2:
+			var g: Array = v["gruppo"]
+			var c: String = g.pop_front()
+			var pos: int = int(v["pos"]) - 1
+			var lista: Array = g.duplicate()
+			mescola(lista)
+			lista.insert(min(pos, lista.size()), c)
+			v["nuovo"].append_array(lista)
+			v["g"] += 1
+			f["pc"] = 1
+
+func _p_enea(f: Dictionary) -> void:
+	eff.passo_enea(f)
+
+func _p_morte_improvvisa(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	match f["pc"]:
+		0:
+			var id := pesca_una()
+			v["id"] = id
+			if id == 0:
+				fine_proc(f, false)
+				return
+			log_ev("log_morte_improvvisa", [id])
+			if carta_evento(id):
+				f["pc"] = 1
+				chiama("evento", {"id": id, "civ": ""})
+				return
+			f["pc"] = 1
+		1:
+			var id: int = v["id"]
+			var s := str(id)
+			var finisce := s.contains("2") or (int(st["turno"]) == 3 and s.contains("3"))
+			if not carta_evento(id):
+				st["mazzo"].append(id)
+				mescola(st["mazzo"])
+			if finisce:
+				log_ev("log_epoca_finisce", [st["epoca"]])
+			fine_proc(f, finisce)
+
+func _p_passo_pesca(f: Dictionary) -> void:
+	eff.passo_pesca(f)
+
+# ------------------------------------------------------------------ fine dell'epoca
+
+func _p_fine_epoca(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	var ultima: bool = int(st["epoca"]) >= int(st["scenario"].get("epoca_fine", 4))
+	match f["pc"]:
+		0:
+			if ultima:
+				if st["cfg"].get("regole_opzionali", {}).get("evento_finale", false):
+					f["pc"] = 5
+					chiama("evento_epoca_finale")
+					return
+				f["pc"] = 5
+				return
+			for c in attive():
+				for id in st["civ"][c]["mano"]:
+					scarta(id)
+				st["civ"][c]["mano"] = []
+			st["mazzo"].append_array(st["scarti"])
+			st["mazzo"].append_array(st["accantonate"])
+			st["scarti"] = []
+			st["accantonate"] = []
+			mescola(st["mazzo"])
+			v["pesca_epoca"] = {}
+			f["pc"] = 1
+			chiama("cambio_epoca", {}, "pesca_epoca")
+		1:
+			_punti_epoca()
+			for c in attive():
+				st["civ"][c]["tesoro"] = 0
+			v["i"] = 0
+			f["pc"] = 2
+		2:
+			var att := attive()
+			if v["i"] >= att.size():
+				f["pc"] = 3
+				return
+			var c: String = att[v["i"]]
+			v["i"] += 1
+			var quante := 5
+			var tabella = v.get("pesca_epoca", {})
+			if tabella is Dictionary and tabella.has(c):
+				quante = int(tabella[c])
+			chiama("pesca", {"civ": c, "n": quante})
+		3:
+			st["epoca"] += 1
+			st["turno"] = 1
+			log_ev("log_nuova_epoca", [st["epoca"]])
+			fine_proc(f)
+		5:
+			_punti_epoca()
+			_classifica_finale()
+			fine_proc(f)
+
+func _punti_epoca() -> void:
+	var att := attive()
+	var maxc := -1
+	var chi_c := []
+	var maxw := -1
+	var chi_w := []
+	for c in att:
+		var k := n_citta(c)
+		if k > maxc:
+			maxc = k
+			chi_c = [c]
+		elif k == maxc:
+			chi_c.append(c)
+		var w := 0
+		for x in st["merav"]:
+			var m: Dictionary = st["merav"][x]
+			if m["stato"] == "costruita" and m["civ"] == c and occupa(m["area"], c):
+				w += 1
+		if w > maxw:
+			maxw = w
+			chi_w = [c]
+		elif w == maxw:
+			chi_w.append(c)
+	if chi_c.size() == 1 and maxc > 0:
+		pv(chi_c[0], 1)
+		log_ev("log_punti_citta", [chi_c[0]])
+	if chi_w.size() == 1 and maxw > 0:
+		pv(chi_w[0], 1)
+		log_ev("log_punti_merav", [chi_w[0]])
+	for c in att:
+		var dom := 0
+		for a in Dati.elenco_aree:
+			if Dati.basso(a) and dominatore(a) == c:
+				dom += 1
+		pv(c, dom / 3)
+		pv(c, int(st["civ"][c]["tesoro"]) / 3)
+
+func _p_cambio_epoca(f: Dictionary) -> void:
+	eff.cambio_epoca(f)
+
+func _p_evento_epoca_finale(f: Dictionary) -> void:
+	eff.evento_epoca_finale(f)
+
+func _classifica_finale() -> void:
+	var att := attive()
+	var dati := []
+	for c in att:
+		var w := 0
+		for x in st["merav"]:
+			var m: Dictionary = st["merav"][x]
+			if m["stato"] == "costruita" and m["civ"] == c and occupa(m["area"], c):
+				w += 1
+		dati.append({"civ": c, "pv": st["civ"][c]["pv"], "merav": w, "citta": n_citta(c), "dischi": dischi_mappa(c), "aree": aree_di(c).size(), "posto": st["civ"][c]["posto"]})
+	dati.sort_custom(func(p, q):
+		for k in ["pv", "merav", "citta", "dischi", "aree"]:
+			if p[k] != q[k]:
+				return p[k] > q[k]
+		return false)
+	st["classifica"] = dati
+	st["fine"] = true
+	st["fine_motivo"] = st.get("fine_motivo", "") if st.get("fine_motivo", "") != "" else "epoche"
+	log_ev("log_fine_partita", [dati[0]["civ"] if dati.size() > 0 else ""])
+
+## Vittoria immediata degli scenari (Patria conquistata)
+func controlla_vittoria_scenario() -> void:
+	var cond = st["scenario"].get("patria_conquistata", null)
+	if cond == null:
+		return
+	if cond.get("da_epoca", 1) > st["epoca"]:
+		return
+	for c in attive():
+		var tutte := true
+		for a in cond["aree"]:
+			if not controlla(a, c):
+				tutte = false
+		if tutte:
+			st["fine_motivo"] = "patria_conquistata"
+			_classifica_finale()
+			st["classifica"].sort_custom(func(p, q): return p["civ"] == c)
+			return
+
+# =====================================================================================
+# DIAGNOSTICA E INVARIANTI
+# =====================================================================================
+
+func invarianti() -> Array:
+	var errori := []
+	var dischi: int = 100 if st["scenario"].get("doppi_dischi", false) else 50
+	for c in st["civ"]:
+		var C: Dictionary = st["civ"][c]
+		var t: int = C["riserva"] + C["pronti"] + dischi_mappa(c) + 2
+		for k in C["invest"]:
+			t += int(C["invest"][k])
+		for w in st["merav"]:
+			if st["merav"][w]["civ"] == c and st["merav"][w]["stato"] == "costruita":
+				t += int(st["merav"][w]["dischi"])
+		if t != dischi:
+			errori.append("dischi %s: %d invece di %d" % [c, t, dischi])
+		if C["riserva"] < 0 or C["tesoro"] < 0 or C["pv"] < 0:
+			errori.append("valori negativi %s" % c)
+	var nb := 0
+	for a in st["area"]:
+		nb += n(a, FAZ_BARB)
+		for f in st["area"][a]:
+			if int(st["area"][a][f]) <= 0:
+				errori.append("conteggio nullo in %s" % a)
+			if Dati.profondo(a) and int(st["area"][a][f]) > 1:
+				errori.append("mare profondo oltre il limite %s" % a)
+		if bloccata(a):
+			errori.append("dischi in area bloccata %s" % a)
+	if nb + st["neri"] != 50:
+		errori.append("dischi barbari %d" % (nb + st["neri"]))
+	# ogni carta in una sola zona
+	var viste := {}
+	var zone := [st["mazzo"], st["scarti"], st["accantonate"], st["rimosse"]]
+	for c in st["civ"]:
+		zone.append(st["civ"][c]["mano"])
+		var inv := []
+		for k in st["civ"][c]["invest"]:
+			inv.append(int(k))
+		zone.append(inv)
+	for z in zone:
+		for id in z:
+			if viste.has(int(id)):
+				errori.append("carta duplicata %d" % id)
+			viste[int(id)] = true
+	return errori

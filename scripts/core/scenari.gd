@@ -1,0 +1,109 @@
+## Scenari e preparazioni: regolamento base (2-6 giocatori) e situazioni del Playbook.
+class_name Scenari
+extends RefCounted
+
+## Ogni scenario: civ (elenco o gruppi), giocatori (min-max), mappa (linea + area viva), schieramento, epoche, regole speciali.
+const ELENCO := {
+	"base_2": {"titolo": "scen_base_2", "giocatori": [2, 2], "civ": ["egitto", "troia"],
+		"linea": "ovest_l1", "viva": "egypt", "schieramento": "base", "gruppo": "base"},
+	"base_3": {"titolo": "scen_base_3", "giocatori": [3, 3], "civ": ["celtiberia", "cartagine", "micene"],
+		"linea": "est_l2", "viva": "carthage", "schieramento": "base", "gruppo": "base"},
+	"base_4": {"titolo": "scen_base_4", "giocatori": [4, 4], "civ": ["gallia", "cartagine", "troia", "egitto"],
+		"linea": "", "schieramento": "base", "gruppo": "base"},
+	"base_5": {"titolo": "scen_base_5", "giocatori": [5, 5], "civ": ["gallia", "mauretania", "roma", "troia", "egitto"],
+		"linea": "", "schieramento": "base", "gruppo": "base"},
+	"base_6": {"titolo": "scen_base_6", "giocatori": [6, 6], "civ": ["gallia", "mauretania", "roma", "cartagine", "troia", "egitto"],
+		"linea": "", "schieramento": "base", "gruppo": "base"},
+	"libero": {"titolo": "scen_libero", "giocatori": [2, 6], "civ": ["roma", "cartagine", "celtiberia", "gallia", "mauretania", "micene", "troia", "fenicia", "minosse", "egitto"],
+		"linea": "", "schieramento": "libero", "gruppo": "sandbox"},
+	"quattro_mezzo": {"titolo": "scen_quattro_mezzo", "giocatori": [4, 4], "gruppi_civ": [[["roma"], 1], [["cartagine"], 1], [["micene", "minosse", "troia"], 2]],
+		"linea": "", "schieramento": "libero", "gruppo": "sandbox"},
+	"quattro_angoli": {"titolo": "scen_quattro_angoli", "giocatori": [4, 4], "civ": ["gallia", "mauretania", "fenicia", "egitto"],
+		"linea": "", "schieramento": "libero", "gruppo": "sandbox"},
+	"quattro_pilastri": {"titolo": "scen_quattro_pilastri", "giocatori": [4, 4], "gruppi_civ": [[["gallia", "celtiberia", "mauretania"], 1], [["roma", "cartagine"], 1], [["micene", "minosse", "troia"], 1], [["egitto", "fenicia"], 1]],
+		"linea": "", "schieramento": "libero", "gruppo": "sandbox"},
+	"est_ovest_4": {"titolo": "scen_est_ovest_4", "giocatori": [4, 4], "gruppi_civ": [[["gallia", "celtiberia", "mauretania", "roma", "cartagine"], 2], [["egitto", "fenicia", "minosse", "troia", "micene"], 2]],
+		"linea": "", "schieramento": "libero", "gruppo": "sandbox"},
+	"sei_civilta": {"titolo": "scen_sei_civilta", "giocatori": [6, 6], "gruppi_civ": [[["gallia", "celtiberia", "mauretania"], 2], [["roma", "cartagine", "micene", "minosse"], 2], [["egitto"], 1], [["fenicia", "troia"], 1]],
+		"linea": "", "schieramento": "libero", "gruppo": "sandbox"},
+	"quattro_est": {"titolo": "scen_quattro_est", "giocatori": [4, 4], "gruppi_civ": [[["micene"], 1], [["egitto"], 1], [["fenicia"], 1], [["minosse", "troia"], 1]],
+		"linea": "est_l4", "viva": "egypt", "schieramento": "libero", "gruppo": "sandbox"},
+	"tre_ovest": {"titolo": "scen_tre_ovest", "giocatori": [3, 3], "civ": ["celtiberia", "gallia", "mauretania", "roma", "cartagine"],
+		"linea": "ovest_l1", "viva": "rome", "schieramento": "libero", "gruppo": "sandbox"},
+	"tre_est": {"titolo": "scen_tre_est", "giocatori": [3, 3], "gruppi_civ": [[["egitto"], 1], [["fenicia"], 1], [["micene", "troia", "minosse"], 1]],
+		"linea": "est_l3", "viva": "egypt", "schieramento": "libero", "gruppo": "sandbox"},
+	"due_ovest": {"titolo": "scen_due_ovest", "giocatori": [2, 2], "gruppi_civ": [[["roma", "gallia", "mauretania", "cartagine", "celtiberia"], 2]], "esclusive": [["cartagine", "celtiberia"]],
+		"linea": "ovest_l1", "viva": "rome", "schieramento": "libero", "gruppo": "sandbox"},
+	"due_est": {"titolo": "scen_due_est", "giocatori": [2, 2], "gruppi_civ": [[["egitto", "fenicia"], 1], [["micene", "troia", "minosse"], 1]],
+		"linea": "est_l3", "viva": "egypt", "schieramento": "libero", "gruppo": "sandbox"},
+	"due_est_mare": {"titolo": "scen_due_est_mare", "giocatori": [2, 2], "civ": ["minosse", "fenicia"],
+		"linea": "est_l3", "viva": "egypt", "schieramento": "libero", "gruppo": "sandbox"},
+	"quattro_ovest": {"titolo": "scen_quattro_ovest", "giocatori": [4, 4], "civ": ["celtiberia", "gallia", "mauretania", "roma", "cartagine", "micene"],
+		"linea": "est_l2", "viva": "rome", "schieramento": "libero", "gruppo": "sandbox"},
+	"roma_cartagine": {"titolo": "scen_roma_cartagine", "giocatori": [2, 2], "civ": ["roma", "cartagine"],
+		"linea": "", "schieramento": "libero", "gruppo": "sandbox"},
+	"guerre_puniche": {"titolo": "scen_guerre_puniche", "giocatori": [2, 2], "civ": ["roma", "cartagine"], "linea": "ovest_l1", "viva": "rome",
+		"schieramento": "libero", "gruppo": "storico", "epoca_inizio": 2, "epoca_fine": 4,
+		"barbari": {"syracuse": 3, "noricum": 3, "dalmatia": 3, "sicily": 2, "baetica": 2, "celt_iberia": 2, "tarraconensis": 2, "idubeda": 2,
+			"aquitania": 2, "tarraco": 2, "gaul": 2, "massilia": 2, "sea_of_sicily": 1},
+		"patria_conquistata": {"aree": ["rome", "carthage"]}},
+	"seconda_punica": {"titolo": "scen_seconda_punica", "giocatori": [3, 3], "civ": ["roma", "micene", "cartagine"], "linea": "est_l2", "viva": "rome",
+		"schieramento": "libero", "gruppo": "storico", "epoca_inizio": 2, "epoca_fine": 3,
+		"barbari": {"syracuse": 3, "sicily": 2, "baetica": 2, "celt_iberia": 2, "tarraconensis": 2, "idubeda": 2, "aquitania": 2, "tarraco": 2,
+			"gaul": 2, "massilia": 2, "sea_of_sicily": 1}},
+	"cesare_pompeo": {"titolo": "scen_cesare_pompeo", "giocatori": [2, 2], "civ": ["roma", "gallia"], "linea": "est_l2", "viva": "rome",
+		"schieramento": "libero", "gruppo": "storico", "epoca_inizio": 2, "epoca_fine": 3, "doppi_dischi": true,
+		"senza_morte_improvvisa": true, "senza_carte": [62]},
+	"antonio_cleopatra": {"titolo": "scen_antonio_cleopatra", "giocatori": [2, 2], "civ": ["roma", "egitto"], "linea": "",
+		"schieramento": "libero", "gruppo": "storico", "epoca_inizio": 3, "epoca_fine": 4, "doppi_dischi": true, "dischi_iniziali": 20,
+		"senza_morte_improvvisa": true, "senza_carte": [62], "patria_conquistata": {"aree": ["rome", "egypt"], "da_epoca": 4}},
+}
+
+static func scenario(id: String) -> Dictionary:
+	return ELENCO.get(id, ELENCO["base_4"])
+
+## Scenario adatto al numero di giocatori quando non si sceglie
+static func predefinito(giocatori: int) -> String:
+	return "base_%d" % clamp(giocatori, 2, 6)
+
+static func prepara(cfg: Dictionary) -> Dictionary:
+	var id: String = cfg.get("scenario", predefinito(cfg["giocatori"].size()))
+	var sc: Dictionary = scenario(id).duplicate(true)
+	sc["id"] = id
+	sc["bloccate"] = Dati.aree_bloccate(sc.get("linea", ""), sc.get("viva", "egypt"))
+	sc["epoca_inizio"] = int(sc.get("epoca_inizio", 1))
+	sc["epoca_fine"] = int(cfg.get("epoca_fine", sc.get("epoca_fine", 4)))
+	return sc
+
+static func civilta_disponibili(sc: Dictionary, prese: Array) -> Array:
+	var r := []
+	if sc.has("gruppi_civ"):
+		for g in sc["gruppi_civ"]:
+			var usate := 0
+			for c in g[0]:
+				if prese.has(c):
+					usate += 1
+			if usate < int(g[1]):
+				for c in g[0]:
+					if not prese.has(c) and not r.has(c):
+						r.append(c)
+	else:
+		for c in sc["civ"]:
+			if not prese.has(c):
+				r.append(c)
+	for coppia in sc.get("esclusive", []):
+		for c in coppia:
+			if prese.has(c):
+				for d in coppia:
+					r.erase(d)
+	return r
+
+## Schieramento iniziale di una civiltà: Dictionary area->dischi, oppure null per lo schieramento libero
+static func schieramento(sc: Dictionary, c: String, n_civ: int):
+	if sc.get("schieramento", "libero") != "base":
+		return null
+	if c == "cartagine" and n_civ == 3:
+		return Dati.SCHIERAMENTI["cartagine_3"]
+	if Dati.SCHIERAMENTI.has(c):
+		return Dati.SCHIERAMENTI[c]
+	return null

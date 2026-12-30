@@ -1,0 +1,2489 @@
+{
+ "larghezza": 4400,
+ "altezza": 1700,
+ "aree": [
+  {
+   "id": "tarraconensis",
+   "nome_en": "Tarraconensis",
+   "nome": "Tarraconense",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    167,
+    496
+   ],
+   "raggio": 144,
+   "bordi": [
+    "W"
+   ],
+   "adiacenti": [
+    "atlantic",
+    "celt_iberia",
+    "idubeda"
+   ],
+   "colore": 1
+  },
+  {
+   "id": "aquitania",
+   "nome_en": "Aquitania",
+   "nome": "Aquitania",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    817,
+    262
+   ],
+   "raggio": 123,
+   "bordi": [
+    "N"
+   ],
+   "adiacenti": [
+    "atlantic",
+    "edetani",
+    "gaul",
+    "idubeda",
+    "tarraco"
+   ],
+   "colore": 2
+  },
+  {
+   "id": "idubeda",
+   "nome_en": "Idubeda",
+   "nome": "Idubeda",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    470,
+    498
+   ],
+   "raggio": 142,
+   "bordi": [],
+   "adiacenti": [
+    "aquitania",
+    "atlantic",
+    "celt_iberia",
+    "edetani",
+    "tarraconensis"
+   ],
+   "colore": 3
+  },
+  {
+   "id": "tarraco",
+   "nome_en": "Tarraco",
+   "nome": "Tarraco",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    973,
+    445
+   ],
+   "raggio": 111,
+   "bordi": [],
+   "adiacenti": [
+    "aquitania",
+    "edetani",
+    "gaul",
+    "gulf_of_tarraco",
+    "massilia"
+   ],
+   "colore": 4
+  },
+  {
+   "id": "edetani",
+   "nome_en": "Edetani",
+   "nome": "Edetani",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    792,
+    620
+   ],
+   "raggio": 104,
+   "bordi": [],
+   "adiacenti": [
+    "aquitania",
+    "balearic_sea",
+    "gulf_of_tarraco",
+    "idubeda",
+    "saguntum",
+    "tarraco"
+   ],
+   "colore": 5
+  },
+  {
+   "id": "celt_iberia",
+   "nome_en": "Celt-Iberia",
+   "nome": "Celtiberia",
+   "tipo": "terra",
+   "casa": "celtiberia",
+   "isola": "",
+   "centro": [
+    353,
+    813
+   ],
+   "raggio": 178,
+   "bordi": [
+    "W"
+   ],
+   "adiacenti": [
+    "baetica",
+    "gades",
+    "idubeda",
+    "novo_carthago",
+    "saguntum",
+    "tarraconensis"
+   ],
+   "colore": 6
+  },
+  {
+   "id": "saguntum",
+   "nome_en": "Saguntum",
+   "nome": "Sagunto",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    674,
+    806
+   ],
+   "raggio": 105,
+   "bordi": [],
+   "adiacenti": [
+    "balearic_sea",
+    "celt_iberia",
+    "edetani",
+    "novo_carthago"
+   ],
+   "colore": 7
+  },
+  {
+   "id": "baetica",
+   "nome_en": "Baetica",
+   "nome": "Betica",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    120,
+    1016
+   ],
+   "raggio": 96,
+   "bordi": [
+    "W"
+   ],
+   "adiacenti": [
+    "celt_iberia",
+    "gades",
+    "pillars_of_hercules"
+   ],
+   "colore": 8
+  },
+  {
+   "id": "gades",
+   "nome_en": "Gades",
+   "nome": "Gades",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    313,
+    1124
+   ],
+   "raggio": 90,
+   "bordi": [],
+   "adiacenti": [
+    "baetica",
+    "celt_iberia",
+    "iberian_sea",
+    "novo_carthago",
+    "pillars_of_hercules"
+   ],
+   "colore": 9
+  },
+  {
+   "id": "novo_carthago",
+   "nome_en": "Novo Carthago",
+   "nome": "Carthago Nova",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    569,
+    1048
+   ],
+   "raggio": 107,
+   "bordi": [],
+   "adiacenti": [
+    "celt_iberia",
+    "gades",
+    "iberian_sea",
+    "numidian_sea",
+    "saguntum"
+   ],
+   "colore": 10
+  },
+  {
+   "id": "tingitana",
+   "nome_en": "Tingitana",
+   "nome": "Tingitana",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    378,
+    1504
+   ],
+   "raggio": 112,
+   "bordi": [
+    "S"
+   ],
+   "adiacenti": [
+    "atlas",
+    "iberian_sea",
+    "mauretania",
+    "pillars_of_hercules"
+   ],
+   "colore": 11
+  },
+  {
+   "id": "atlas",
+   "nome_en": "Atlas",
+   "nome": "Atlante",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    195,
+    1598
+   ],
+   "raggio": 75,
+   "bordi": [
+    "S",
+    "W"
+   ],
+   "adiacenti": [
+    "pillars_of_hercules",
+    "tingitana"
+   ],
+   "colore": 12
+  },
+  {
+   "id": "mauretania",
+   "nome_en": "Mauretania",
+   "nome": "Mauretania",
+   "tipo": "terra",
+   "casa": "mauretania",
+   "isola": "",
+   "centro": [
+    763,
+    1508
+   ],
+   "raggio": 165,
+   "bordi": [
+    "S"
+   ],
+   "adiacenti": [
+    "iberian_sea",
+    "numidia",
+    "numidian_sea",
+    "tingitana"
+   ],
+   "colore": 13
+  },
+  {
+   "id": "numidia",
+   "nome_en": "Numidia",
+   "nome": "Numidia",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    1053,
+    1273
+   ],
+   "raggio": 117,
+   "bordi": [
+    "S"
+   ],
+   "adiacenti": [
+    "mauretania",
+    "numidian_sea",
+    "saldae",
+    "western_mediterranean"
+   ],
+   "colore": 14
+  },
+  {
+   "id": "saldae",
+   "nome_en": "Saldae",
+   "nome": "Saldae",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    1303,
+    1221
+   ],
+   "raggio": 127,
+   "bordi": [
+    "S"
+   ],
+   "adiacenti": [
+    "carthage",
+    "numidia",
+    "saldic_sea",
+    "western_mediterranean"
+   ],
+   "colore": 15
+  },
+  {
+   "id": "carthage",
+   "nome_en": "Carthage",
+   "nome": "Cartagine",
+   "tipo": "terra",
+   "casa": "cartagine",
+   "isola": "",
+   "centro": [
+    1647,
+    1230
+   ],
+   "raggio": 153,
+   "bordi": [
+    "S"
+   ],
+   "adiacenti": [
+    "african_sea",
+    "carthaginian_sea",
+    "saldae",
+    "saldic_sea",
+    "sea_of_sicily",
+    "thapsus"
+   ],
+   "colore": 16
+  },
+  {
+   "id": "thapsus",
+   "nome_en": "Thapsus",
+   "nome": "Tapso",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    1735,
+    1502
+   ],
+   "raggio": 125,
+   "bordi": [
+    "S"
+   ],
+   "adiacenti": [
+    "african_sea",
+    "carthage",
+    "tripolitania"
+   ],
+   "colore": 17
+  },
+  {
+   "id": "tripolitania",
+   "nome_en": "Tripolitania",
+   "nome": "Tripolitania",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    1977,
+    1562
+   ],
+   "raggio": 111,
+   "bordi": [
+    "S"
+   ],
+   "adiacenti": [
+    "african_sea",
+    "gulf_of_leptis",
+    "leptis",
+    "thapsus"
+   ],
+   "colore": 18
+  },
+  {
+   "id": "leptis",
+   "nome_en": "Leptis",
+   "nome": "Leptis",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2287,
+    1575
+   ],
+   "raggio": 98,
+   "bordi": [
+    "S"
+   ],
+   "adiacenti": [
+    "bay_of_sirt",
+    "gulf_of_leptis",
+    "sirt",
+    "tripolitania"
+   ],
+   "colore": 19
+  },
+  {
+   "id": "sirt",
+   "nome_en": "Sirt",
+   "nome": "Sirte",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2695,
+    1623
+   ],
+   "raggio": 50,
+   "bordi": [
+    "S"
+   ],
+   "adiacenti": [
+    "bay_of_sirt",
+    "cyrenaica",
+    "leptis"
+   ],
+   "colore": 20
+  },
+  {
+   "id": "cyrenaica",
+   "nome_en": "Cyrenaica",
+   "nome": "Cirenaica",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2958,
+    1323
+   ],
+   "raggio": 110,
+   "bordi": [
+    "S"
+   ],
+   "adiacenti": [
+    "bay_of_sirt",
+    "gulf_of_sidra",
+    "marmarica",
+    "sirt"
+   ],
+   "colore": 21
+  },
+  {
+   "id": "marmarica",
+   "nome_en": "Marmarica",
+   "nome": "Marmarica",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    3241,
+    1323
+   ],
+   "raggio": 107,
+   "bordi": [
+    "S"
+   ],
+   "adiacenti": [
+    "cyrenaica",
+    "gulf_of_sidra",
+    "libya",
+    "libyan_sea"
+   ],
+   "colore": 22
+  },
+  {
+   "id": "libya",
+   "nome_en": "Libya",
+   "nome": "Libia",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    3548,
+    1302
+   ],
+   "raggio": 128,
+   "bordi": [
+    "S"
+   ],
+   "adiacenti": [
+    "egypt",
+    "egyptian_sea",
+    "libyan_sea",
+    "marmarica",
+    "nile_delta"
+   ],
+   "colore": 23
+  },
+  {
+   "id": "nile_delta",
+   "nome_en": "Nile Delta",
+   "nome": "Delta del Nilo",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    3716,
+    1158
+   ],
+   "raggio": 72,
+   "bordi": [],
+   "adiacenti": [
+    "egypt",
+    "egyptian_sea",
+    "libya",
+    "red_sea",
+    "sinai"
+   ],
+   "colore": 24
+  },
+  {
+   "id": "egypt",
+   "nome_en": "Egypt",
+   "nome": "Egitto",
+   "tipo": "terra",
+   "casa": "egitto",
+   "isola": "",
+   "centro": [
+    3994,
+    1296
+   ],
+   "raggio": 112,
+   "bordi": [
+    "S"
+   ],
+   "adiacenti": [
+    "kush",
+    "libya",
+    "nile_delta",
+    "red_sea"
+   ],
+   "colore": 25
+  },
+  {
+   "id": "sinai",
+   "nome_en": "Sinai",
+   "nome": "Sinai",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    4039,
+    986
+   ],
+   "raggio": 116,
+   "bordi": [],
+   "adiacenti": [
+    "egyptian_sea",
+    "gulf_of_sidon",
+    "nile_delta",
+    "petra",
+    "red_sea",
+    "tyre"
+   ],
+   "colore": 26
+  },
+  {
+   "id": "petra",
+   "nome_en": "Petra",
+   "nome": "Petra",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    4276,
+    972
+   ],
+   "raggio": 97,
+   "bordi": [
+    "E"
+   ],
+   "adiacenti": [
+    "canaan",
+    "red_sea",
+    "sinai"
+   ],
+   "colore": 27
+  },
+  {
+   "id": "kush",
+   "nome_en": "Kush",
+   "nome": "Kush",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    4264,
+    1489
+   ],
+   "raggio": 96,
+   "bordi": [
+    "E",
+    "S"
+   ],
+   "adiacenti": [
+    "egypt",
+    "red_sea"
+   ],
+   "colore": 28
+  },
+  {
+   "id": "canaan",
+   "nome_en": "Canaan",
+   "nome": "Canaan",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    4279,
+    756
+   ],
+   "raggio": 94,
+   "bordi": [
+    "E"
+   ],
+   "adiacenti": [
+    "palmyra",
+    "petra",
+    "tyre"
+   ],
+   "colore": 29
+  },
+  {
+   "id": "tyre",
+   "nome_en": "Tyre",
+   "nome": "Tiro",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    4088,
+    649
+   ],
+   "raggio": 84,
+   "bordi": [],
+   "adiacenti": [
+    "canaan",
+    "gulf_of_sidon",
+    "palmyra",
+    "phoenicia",
+    "sinai"
+   ],
+   "colore": 30
+  },
+  {
+   "id": "palmyra",
+   "nome_en": "Palmyra",
+   "nome": "Palmira",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    4268,
+    551
+   ],
+   "raggio": 101,
+   "bordi": [
+    "E"
+   ],
+   "adiacenti": [
+    "canaan",
+    "hamath",
+    "phoenicia",
+    "tyre"
+   ],
+   "colore": 31
+  },
+  {
+   "id": "phoenicia",
+   "nome_en": "Phoenicia",
+   "nome": "Fenicia",
+   "tipo": "terra",
+   "casa": "fenicia",
+   "isola": "",
+   "centro": [
+    4059,
+    419
+   ],
+   "raggio": 107,
+   "bordi": [],
+   "adiacenti": [
+    "al_mina",
+    "hamath",
+    "levantine_sea",
+    "palmyra",
+    "tyre"
+   ],
+   "colore": 32
+  },
+  {
+   "id": "hamath",
+   "nome_en": "Hamath",
+   "nome": "Hamath",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    4249,
+    320
+   ],
+   "raggio": 93,
+   "bordi": [
+    "E"
+   ],
+   "adiacenti": [
+    "al_mina",
+    "carchemish",
+    "palmyra",
+    "phoenicia"
+   ],
+   "colore": 33
+  },
+  {
+   "id": "al_mina",
+   "nome_en": "Al Mina",
+   "nome": "Al Mina",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    4003,
+    156
+   ],
+   "raggio": 121,
+   "bordi": [
+    "N"
+   ],
+   "adiacenti": [
+    "carchemish",
+    "hamath",
+    "levantine_sea",
+    "phoenicia",
+    "strait_of_al_mina"
+   ],
+   "colore": 34
+  },
+  {
+   "id": "carchemish",
+   "nome_en": "Carchemish",
+   "nome": "Karkemish",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    4260,
+    122
+   ],
+   "raggio": 98,
+   "bordi": [
+    "E",
+    "N"
+   ],
+   "adiacenti": [
+    "al_mina",
+    "hamath"
+   ],
+   "colore": 35
+  },
+  {
+   "id": "tarsus",
+   "nome_en": "Tarsus",
+   "nome": "Tarso",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    3612,
+    100
+   ],
+   "raggio": 76,
+   "bordi": [
+    "N"
+   ],
+   "adiacenti": [
+    "cilicia",
+    "cilician_strait",
+    "phrygia",
+    "strait_of_al_mina"
+   ],
+   "colore": 36
+  },
+  {
+   "id": "phrygia",
+   "nome_en": "Phrygia",
+   "nome": "Frigia",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    3356,
+    113
+   ],
+   "raggio": 89,
+   "bordi": [
+    "N"
+   ],
+   "adiacenti": [
+    "cilicia",
+    "ionia",
+    "lydia",
+    "tarsus",
+    "troy"
+   ],
+   "colore": 37
+  },
+  {
+   "id": "cilicia",
+   "nome_en": "Cilicia",
+   "nome": "Cilicia",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    3529,
+    227
+   ],
+   "raggio": 62,
+   "bordi": [],
+   "adiacenti": [
+    "cilician_strait",
+    "lydia",
+    "phrygia",
+    "tarsus"
+   ],
+   "colore": 38
+  },
+  {
+   "id": "lydia",
+   "nome_en": "Lydia",
+   "nome": "Lidia",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    3305,
+    353
+   ],
+   "raggio": 81,
+   "bordi": [],
+   "adiacenti": [
+    "cilicia",
+    "icarian_sea",
+    "ionia",
+    "minoan_sea",
+    "phrygia"
+   ],
+   "colore": 39
+  },
+  {
+   "id": "troy",
+   "nome_en": "Troy",
+   "nome": "Troia",
+   "tipo": "terra",
+   "casa": "troia",
+   "isola": "",
+   "centro": [
+    3123,
+    127
+   ],
+   "raggio": 91,
+   "bordi": [
+    "N"
+   ],
+   "adiacenti": [
+    "icarian_sea",
+    "ionia",
+    "phrygia",
+    "trojan_sea"
+   ],
+   "colore": 40
+  },
+  {
+   "id": "ionia",
+   "nome_en": "Ionia",
+   "nome": "Ionia",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    3156,
+    285
+   ],
+   "raggio": 64,
+   "bordi": [],
+   "adiacenti": [
+    "icarian_sea",
+    "lydia",
+    "phrygia",
+    "troy"
+   ],
+   "colore": 41
+  },
+  {
+   "id": "salamis",
+   "nome_en": "Salamis",
+   "nome": "Salamina",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "cipro",
+   "centro": [
+    3737,
+    325
+   ],
+   "raggio": 38,
+   "bordi": [],
+   "adiacenti": [
+    "cilician_strait",
+    "citium",
+    "eastern_mediterranean",
+    "levantine_sea",
+    "strait_of_al_mina"
+   ],
+   "colore": 42
+  },
+  {
+   "id": "citium",
+   "nome_en": "Citium",
+   "nome": "Cizio",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "cipro",
+   "centro": [
+    3676,
+    408
+   ],
+   "raggio": 43,
+   "bordi": [],
+   "adiacenti": [
+    "cilician_strait",
+    "eastern_mediterranean",
+    "levantine_sea",
+    "salamis",
+    "strait_of_al_mina"
+   ],
+   "colore": 43
+  },
+  {
+   "id": "minos",
+   "nome_en": "Minos",
+   "nome": "Minosse",
+   "tipo": "terra",
+   "casa": "minosse",
+   "isola": "creta",
+   "centro": [
+    3053,
+    797
+   ],
+   "raggio": 38,
+   "bordi": [],
+   "adiacenti": [
+    "eastern_mediterranean",
+    "kydonia",
+    "minoan_sea",
+    "myrtoan_sea"
+   ],
+   "colore": 44
+  },
+  {
+   "id": "kydonia",
+   "nome_en": "Kydonia",
+   "nome": "Cidonia",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "creta",
+   "centro": [
+    2947,
+    825
+   ],
+   "raggio": 32,
+   "bordi": [],
+   "adiacenti": [
+    "eastern_mediterranean",
+    "minoan_sea",
+    "minos",
+    "myrtoan_sea"
+   ],
+   "colore": 45
+  },
+  {
+   "id": "mycenae",
+   "nome_en": "Mycenae",
+   "nome": "Micene",
+   "tipo": "terra",
+   "casa": "micene",
+   "isola": "",
+   "centro": [
+    2735,
+    436
+   ],
+   "raggio": 52,
+   "bordi": [],
+   "adiacenti": [
+    "aegean_sea",
+    "illyria",
+    "ionian_sea",
+    "laconia",
+    "myrtoan_sea",
+    "thessaly",
+    "thracian_sea"
+   ],
+   "colore": 46
+  },
+  {
+   "id": "laconia",
+   "nome_en": "Laconia",
+   "nome": "Laconia",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2705,
+    579
+   ],
+   "raggio": 49,
+   "bordi": [],
+   "adiacenti": [
+    "ionian_sea",
+    "mycenae",
+    "myrtoan_sea"
+   ],
+   "colore": 47
+  },
+  {
+   "id": "thessaly",
+   "nome_en": "Thessaly",
+   "nome": "Tessaglia",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2605,
+    273
+   ],
+   "raggio": 63,
+   "bordi": [
+    "N"
+   ],
+   "adiacenti": [
+    "illyria",
+    "macedon",
+    "mycenae",
+    "thracian_sea"
+   ],
+   "colore": 48
+  },
+  {
+   "id": "illyria",
+   "nome_en": "Illyria",
+   "nome": "Illiria",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2409,
+    277
+   ],
+   "raggio": 77,
+   "bordi": [],
+   "adiacenti": [
+    "adriatic_sea",
+    "dalmatia",
+    "ionian_sea",
+    "macedon",
+    "mycenae",
+    "thessaly"
+   ],
+   "colore": 49
+  },
+  {
+   "id": "macedon",
+   "nome_en": "Macedon",
+   "nome": "Macedonia",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2557,
+    117
+   ],
+   "raggio": 77,
+   "bordi": [
+    "N"
+   ],
+   "adiacenti": [
+    "dalmatia",
+    "illyria",
+    "thessaly"
+   ],
+   "colore": 50
+  },
+  {
+   "id": "dalmatia",
+   "nome_en": "Dalmatia",
+   "nome": "Dalmazia",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2392,
+    98
+   ],
+   "raggio": 74,
+   "bordi": [
+    "N"
+   ],
+   "adiacenti": [
+    "adriatic_sea",
+    "gulf_of_dalmatia",
+    "illyria",
+    "macedon",
+    "noricum"
+   ],
+   "colore": 51
+  },
+  {
+   "id": "noricum",
+   "nome_en": "Noricum",
+   "nome": "Norico",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2220,
+    56
+   ],
+   "raggio": 33,
+   "bordi": [
+    "N"
+   ],
+   "adiacenti": [
+    "dalmatia",
+    "gulf_of_dalmatia"
+   ],
+   "colore": 52
+  },
+  {
+   "id": "tarentum",
+   "nome_en": "Tarentum",
+   "nome": "Taranto",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2120,
+    454
+   ],
+   "raggio": 79,
+   "bordi": [],
+   "adiacenti": [
+    "adriatic_sea",
+    "apulia",
+    "brutium",
+    "gulf_of_naples",
+    "gulf_of_taranto",
+    "samnium"
+   ],
+   "colore": 53
+  },
+  {
+   "id": "brutium",
+   "nome_en": "Brutium",
+   "nome": "Bruzio",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2173,
+    630
+   ],
+   "raggio": 61,
+   "bordi": [],
+   "adiacenti": [
+    "gulf_of_naples",
+    "gulf_of_taranto",
+    "sea_of_sicily",
+    "tarentum"
+   ],
+   "colore": 54
+  },
+  {
+   "id": "samnium",
+   "nome_en": "Samnium",
+   "nome": "Sannio",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    1976,
+    460
+   ],
+   "raggio": 48,
+   "bordi": [],
+   "adiacenti": [
+    "apulia",
+    "gulf_of_naples",
+    "rome",
+    "tarentum"
+   ],
+   "colore": 55
+  },
+  {
+   "id": "apulia",
+   "nome_en": "Apulia",
+   "nome": "Apulia",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    1968,
+    344
+   ],
+   "raggio": 56,
+   "bordi": [],
+   "adiacenti": [
+    "adriatic_sea",
+    "rome",
+    "samnium",
+    "tarentum",
+    "umbria",
+    "upper_adriatic"
+   ],
+   "colore": 56
+  },
+  {
+   "id": "rome",
+   "nome_en": "Rome",
+   "nome": "Roma",
+   "tipo": "terra",
+   "casa": "roma",
+   "isola": "",
+   "centro": [
+    1776,
+    309
+   ],
+   "raggio": 102,
+   "bordi": [],
+   "adiacenti": [
+    "apulia",
+    "bay_of_capua",
+    "etruria",
+    "samnium",
+    "tyrrhenian_sea",
+    "umbria"
+   ],
+   "colore": 57
+  },
+  {
+   "id": "umbria",
+   "nome_en": "Umbria",
+   "nome": "Umbria",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    1688,
+    105
+   ],
+   "raggio": 60,
+   "bordi": [
+    "N"
+   ],
+   "adiacenti": [
+    "apulia",
+    "etruria",
+    "liguria",
+    "rome",
+    "upper_adriatic"
+   ],
+   "colore": 58
+  },
+  {
+   "id": "etruria",
+   "nome_en": "Etruria",
+   "nome": "Etruria",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    1590,
+    194
+   ],
+   "raggio": 70,
+   "bordi": [],
+   "adiacenti": [
+    "bay_of_capua",
+    "liguria",
+    "ligurian_sea",
+    "rome",
+    "umbria"
+   ],
+   "colore": 59
+  },
+  {
+   "id": "liguria",
+   "nome_en": "Liguria",
+   "nome": "Liguria",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    1412,
+    98
+   ],
+   "raggio": 74,
+   "bordi": [
+    "N"
+   ],
+   "adiacenti": [
+    "etruria",
+    "gaul",
+    "ligurian_sea",
+    "massilia",
+    "umbria"
+   ],
+   "colore": 60
+  },
+  {
+   "id": "massilia",
+   "nome_en": "Massilia",
+   "nome": "Massalia",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    1248,
+    193
+   ],
+   "raggio": 93,
+   "bordi": [],
+   "adiacenti": [
+    "gaul",
+    "gulf_of_tarraco",
+    "liguria",
+    "ligurian_sea",
+    "tarraco"
+   ],
+   "colore": 61
+  },
+  {
+   "id": "gaul",
+   "nome_en": "Gaul",
+   "nome": "Gallia",
+   "tipo": "terra",
+   "casa": "gallia",
+   "isola": "",
+   "centro": [
+    1038,
+    146
+   ],
+   "raggio": 80,
+   "bordi": [
+    "N"
+   ],
+   "adiacenti": [
+    "aquitania",
+    "liguria",
+    "massilia",
+    "tarraco"
+   ],
+   "colore": 62
+  },
+  {
+   "id": "corsica",
+   "nome_en": "Corsica",
+   "nome": "Corsica",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "corsica",
+   "centro": [
+    1432,
+    449
+   ],
+   "raggio": 48,
+   "bordi": [],
+   "adiacenti": [
+    "bay_of_capua",
+    "ligurian_sea",
+    "sea_of_sardinia"
+   ],
+   "colore": 63
+  },
+  {
+   "id": "sardinia",
+   "nome_en": "Sardinia",
+   "nome": "Sardegna",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "sardegna",
+   "centro": [
+    1496,
+    679
+   ],
+   "raggio": 52,
+   "bordi": [],
+   "adiacenti": [
+    "bay_of_capua",
+    "carthaginian_sea",
+    "nora",
+    "saldic_sea",
+    "sea_of_sardinia",
+    "tyrrhenian_sea"
+   ],
+   "colore": 64
+  },
+  {
+   "id": "nora",
+   "nome_en": "Nora",
+   "nome": "Nora",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "sardegna",
+   "centro": [
+    1496,
+    814
+   ],
+   "raggio": 56,
+   "bordi": [],
+   "adiacenti": [
+    "bay_of_capua",
+    "carthaginian_sea",
+    "saldic_sea",
+    "sardinia",
+    "sea_of_sardinia",
+    "tyrrhenian_sea"
+   ],
+   "colore": 65
+  },
+  {
+   "id": "baleares",
+   "nome_en": "Baleares",
+   "nome": "Baleari",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "baleari",
+   "centro": [
+    1088,
+    800
+   ],
+   "raggio": 40,
+   "bordi": [],
+   "adiacenti": [
+    "balearic_sea",
+    "gulf_of_tarraco",
+    "numidian_sea",
+    "sea_of_sardinia",
+    "western_mediterranean"
+   ],
+   "colore": 66
+  },
+  {
+   "id": "sicily",
+   "nome_en": "Sicily",
+   "nome": "Sicilia",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "sicilia",
+   "centro": [
+    1913,
+    872
+   ],
+   "raggio": 53,
+   "bordi": [],
+   "adiacenti": [
+    "carthaginian_sea",
+    "gulf_of_naples",
+    "sea_of_sicily",
+    "syracuse",
+    "tyrrhenian_sea"
+   ],
+   "colore": 67
+  },
+  {
+   "id": "syracuse",
+   "nome_en": "Syracuse",
+   "nome": "Siracusa",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "sicilia",
+   "centro": [
+    2043,
+    908
+   ],
+   "raggio": 63,
+   "bordi": [],
+   "adiacenti": [
+    "carthaginian_sea",
+    "gulf_of_naples",
+    "sea_of_sicily",
+    "sicily",
+    "tyrrhenian_sea"
+   ],
+   "colore": 68
+  },
+  {
+   "id": "melite",
+   "nome_en": "Melite",
+   "nome": "Melite",
+   "tipo": "terra",
+   "casa": "",
+   "isola": "melite",
+   "centro": [
+    2009,
+    1094
+   ],
+   "raggio": 33,
+   "bordi": [],
+   "adiacenti": [
+    "african_sea",
+    "carthaginian_sea",
+    "gulf_of_leptis",
+    "sea_of_sicily"
+   ],
+   "colore": 69
+  },
+  {
+   "id": "atlantic",
+   "nome_en": "Atlantic",
+   "nome": "Atlantico",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    513,
+    188
+   ],
+   "raggio": 148,
+   "bordi": [
+    "N",
+    "W"
+   ],
+   "adiacenti": [
+    "aquitania",
+    "idubeda",
+    "tarraconensis"
+   ],
+   "colore": 70
+  },
+  {
+   "id": "pillars_of_hercules",
+   "nome_en": "Pillars of Hercules",
+   "nome": "Colonne d'Ercole",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    122,
+    1306
+   ],
+   "raggio": 98,
+   "bordi": [
+    "S",
+    "W"
+   ],
+   "adiacenti": [
+    "atlas",
+    "baetica",
+    "gades",
+    "iberian_sea",
+    "tingitana"
+   ],
+   "colore": 71
+  },
+  {
+   "id": "iberian_sea",
+   "nome_en": "Iberian Sea",
+   "nome": "Mare Iberico",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    439,
+    1284
+   ],
+   "raggio": 91,
+   "bordi": [],
+   "adiacenti": [
+    "gades",
+    "mauretania",
+    "novo_carthago",
+    "numidian_sea",
+    "pillars_of_hercules",
+    "tingitana"
+   ],
+   "colore": 72
+  },
+  {
+   "id": "numidian_sea",
+   "nome_en": "Numidian Sea",
+   "nome": "Mare Numidico",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    876,
+    1062
+   ],
+   "raggio": 129,
+   "bordi": [],
+   "adiacenti": [
+    "baleares",
+    "balearic_sea",
+    "iberian_sea",
+    "mauretania",
+    "novo_carthago",
+    "numidia",
+    "western_mediterranean"
+   ],
+   "colore": 73
+  },
+  {
+   "id": "balearic_sea",
+   "nome_en": "Balearic Sea",
+   "nome": "Mare delle Baleari",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    832,
+    803
+   ],
+   "raggio": 49,
+   "bordi": [],
+   "adiacenti": [
+    "baleares",
+    "edetani",
+    "gulf_of_tarraco",
+    "numidian_sea",
+    "saguntum"
+   ],
+   "colore": 74
+  },
+  {
+   "id": "gulf_of_tarraco",
+   "nome_en": "Gulf of Tarraco",
+   "nome": "Golfo di Tarraco",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    1180,
+    438
+   ],
+   "raggio": 77,
+   "bordi": [],
+   "adiacenti": [
+    "baleares",
+    "balearic_sea",
+    "edetani",
+    "ligurian_sea",
+    "massilia",
+    "sea_of_sardinia",
+    "tarraco"
+   ],
+   "colore": 75
+  },
+  {
+   "id": "western_mediterranean",
+   "nome_en": "Western Mediterranean",
+   "nome": "Mediterraneo Occidentale",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    1126,
+    993
+   ],
+   "raggio": 114,
+   "bordi": [],
+   "adiacenti": [
+    "baleares",
+    "numidia",
+    "numidian_sea",
+    "saldae",
+    "saldic_sea",
+    "sea_of_sardinia"
+   ],
+   "colore": 76
+  },
+  {
+   "id": "sea_of_sardinia",
+   "nome_en": "Sea of Sardinia",
+   "nome": "Mare di Sardegna",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    1287,
+    571
+   ],
+   "raggio": 84,
+   "bordi": [],
+   "adiacenti": [
+    "baleares",
+    "bay_of_capua",
+    "corsica",
+    "gulf_of_tarraco",
+    "ligurian_sea",
+    "nora",
+    "saldic_sea",
+    "sardinia",
+    "western_mediterranean"
+   ],
+   "colore": 77
+  },
+  {
+   "id": "ligurian_sea",
+   "nome_en": "Ligurian Sea",
+   "nome": "Mar Ligure",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    1469,
+    250
+   ],
+   "raggio": 53,
+   "bordi": [],
+   "adiacenti": [
+    "bay_of_capua",
+    "corsica",
+    "etruria",
+    "gulf_of_tarraco",
+    "liguria",
+    "massilia",
+    "sea_of_sardinia"
+   ],
+   "colore": 78
+  },
+  {
+   "id": "bay_of_capua",
+   "nome_en": "Bay of Capua",
+   "nome": "Baia di Capua",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    1610,
+    455
+   ],
+   "raggio": 95,
+   "bordi": [],
+   "adiacenti": [
+    "corsica",
+    "etruria",
+    "ligurian_sea",
+    "nora",
+    "rome",
+    "sardinia",
+    "sea_of_sardinia",
+    "tyrrhenian_sea"
+   ],
+   "colore": 79
+  },
+  {
+   "id": "tyrrhenian_sea",
+   "nome_en": "Tyrrhenian Sea",
+   "nome": "Mar Tirreno",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    1738,
+    653
+   ],
+   "raggio": 136,
+   "bordi": [],
+   "adiacenti": [
+    "bay_of_capua",
+    "carthaginian_sea",
+    "gulf_of_naples",
+    "nora",
+    "rome",
+    "sardinia",
+    "sicily",
+    "syracuse"
+   ],
+   "colore": 80
+  },
+  {
+   "id": "gulf_of_naples",
+   "nome_en": "Gulf of Naples",
+   "nome": "Golfo di Napoli",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    1989,
+    641
+   ],
+   "raggio": 83,
+   "bordi": [],
+   "adiacenti": [
+    "brutium",
+    "samnium",
+    "sea_of_sicily",
+    "sicily",
+    "syracuse",
+    "tarentum",
+    "tyrrhenian_sea"
+   ],
+   "colore": 81
+  },
+  {
+   "id": "saldic_sea",
+   "nome_en": "Saldic Sea",
+   "nome": "Mare Saldico",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    1368,
+    994
+   ],
+   "raggio": 77,
+   "bordi": [],
+   "adiacenti": [
+    "carthage",
+    "carthaginian_sea",
+    "nora",
+    "saldae",
+    "sardinia",
+    "sea_of_sardinia",
+    "western_mediterranean"
+   ],
+   "colore": 82
+  },
+  {
+   "id": "carthaginian_sea",
+   "nome_en": "Carthaginian Sea",
+   "nome": "Mare Cartaginese",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    1679,
+    920
+   ],
+   "raggio": 98,
+   "bordi": [],
+   "adiacenti": [
+    "african_sea",
+    "carthage",
+    "melite",
+    "nora",
+    "saldic_sea",
+    "sardinia",
+    "sea_of_sicily",
+    "sicily",
+    "syracuse",
+    "tyrrhenian_sea"
+   ],
+   "colore": 83
+  },
+  {
+   "id": "sea_of_sicily",
+   "nome_en": "Sea of Sicily",
+   "nome": "Mare di Sicilia",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2238,
+    933
+   ],
+   "raggio": 81,
+   "bordi": [],
+   "adiacenti": [
+    "brutium",
+    "carthage",
+    "carthaginian_sea",
+    "central_mediterranean",
+    "gulf_of_leptis",
+    "gulf_of_naples",
+    "gulf_of_taranto",
+    "melite",
+    "sicily",
+    "syracuse"
+   ],
+   "colore": 84
+  },
+  {
+   "id": "african_sea",
+   "nome_en": "African Sea",
+   "nome": "Mare Africano",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    1986,
+    1328
+   ],
+   "raggio": 100,
+   "bordi": [],
+   "adiacenti": [
+    "carthage",
+    "carthaginian_sea",
+    "gulf_of_leptis",
+    "melite",
+    "thapsus",
+    "tripolitania"
+   ],
+   "colore": 85
+  },
+  {
+   "id": "gulf_of_leptis",
+   "nome_en": "Gulf of Leptis",
+   "nome": "Golfo di Leptis",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2219,
+    1336
+   ],
+   "raggio": 126,
+   "bordi": [],
+   "adiacenti": [
+    "african_sea",
+    "bay_of_sirt",
+    "central_mediterranean",
+    "leptis",
+    "melite",
+    "sea_of_sicily",
+    "tripolitania"
+   ],
+   "colore": 86
+  },
+  {
+   "id": "bay_of_sirt",
+   "nome_en": "Bay of Sirt",
+   "nome": "Baia della Sirte",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2540,
+    1433
+   ],
+   "raggio": 137,
+   "bordi": [],
+   "adiacenti": [
+    "central_mediterranean",
+    "cyrenaica",
+    "gulf_of_leptis",
+    "gulf_of_sidra",
+    "leptis",
+    "sirt"
+   ],
+   "colore": 87
+  },
+  {
+   "id": "gulf_of_sidra",
+   "nome_en": "Gulf of Sidra",
+   "nome": "Golfo di Sidra",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2755,
+    1280
+   ],
+   "raggio": 83,
+   "bordi": [],
+   "adiacenti": [
+    "bay_of_sirt",
+    "central_mediterranean",
+    "cyrenaica",
+    "eastern_mediterranean",
+    "libyan_sea",
+    "marmarica"
+   ],
+   "colore": 88
+  },
+  {
+   "id": "central_mediterranean",
+   "nome_en": "Central Mediterranean",
+   "nome": "Mediterraneo Centrale",
+   "tipo": "profondo",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2560,
+    1031
+   ],
+   "raggio": 214,
+   "bordi": [],
+   "adiacenti": [
+    "bay_of_sirt",
+    "eastern_mediterranean",
+    "gulf_of_leptis",
+    "gulf_of_sidra",
+    "gulf_of_taranto",
+    "ionian_sea",
+    "myrtoan_sea",
+    "sea_of_sicily"
+   ],
+   "colore": 89
+  },
+  {
+   "id": "eastern_mediterranean",
+   "nome_en": "Eastern Mediterranean",
+   "nome": "Mediterraneo Orientale",
+   "tipo": "profondo",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    3238,
+    1093
+   ],
+   "raggio": 72,
+   "bordi": [],
+   "adiacenti": [
+    "central_mediterranean",
+    "citium",
+    "egyptian_sea",
+    "gulf_of_sidon",
+    "gulf_of_sidra",
+    "kydonia",
+    "levantine_sea",
+    "libyan_sea",
+    "minoan_sea",
+    "minos",
+    "myrtoan_sea",
+    "salamis"
+   ],
+   "colore": 90
+  },
+  {
+   "id": "libyan_sea",
+   "nome_en": "Libyan Sea",
+   "nome": "Mare Libico",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    3449,
+    1087
+   ],
+   "raggio": 85,
+   "bordi": [],
+   "adiacenti": [
+    "eastern_mediterranean",
+    "egyptian_sea",
+    "gulf_of_sidra",
+    "libya",
+    "marmarica"
+   ],
+   "colore": 91
+  },
+  {
+   "id": "egyptian_sea",
+   "nome_en": "Egyptian Sea",
+   "nome": "Mare Egizio",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    3594,
+    979
+   ],
+   "raggio": 84,
+   "bordi": [],
+   "adiacenti": [
+    "eastern_mediterranean",
+    "gulf_of_sidon",
+    "libya",
+    "libyan_sea",
+    "nile_delta",
+    "sinai"
+   ],
+   "colore": 92
+  },
+  {
+   "id": "red_sea",
+   "nome_en": "Red Sea",
+   "nome": "Mar Rosso",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    4276,
+    1241
+   ],
+   "raggio": 88,
+   "bordi": [
+    "E"
+   ],
+   "adiacenti": [
+    "egypt",
+    "kush",
+    "nile_delta",
+    "petra",
+    "sinai"
+   ],
+   "colore": 93
+  },
+  {
+   "id": "gulf_of_sidon",
+   "nome_en": "Gulf of Sidon",
+   "nome": "Golfo di Sidone",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    3894,
+    760
+   ],
+   "raggio": 119,
+   "bordi": [],
+   "adiacenti": [
+    "eastern_mediterranean",
+    "egyptian_sea",
+    "levantine_sea",
+    "sinai",
+    "tyre"
+   ],
+   "colore": 94
+  },
+  {
+   "id": "levantine_sea",
+   "nome_en": "Levantine Sea",
+   "nome": "Mar di Levante",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    3879,
+    511
+   ],
+   "raggio": 79,
+   "bordi": [],
+   "adiacenti": [
+    "al_mina",
+    "citium",
+    "eastern_mediterranean",
+    "gulf_of_sidon",
+    "phoenicia",
+    "salamis",
+    "strait_of_al_mina"
+   ],
+   "colore": 95
+  },
+  {
+   "id": "strait_of_al_mina",
+   "nome_en": "Strait of Al Mina",
+   "nome": "Stretto di Al Mina",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    3768,
+    118
+   ],
+   "raggio": 63,
+   "bordi": [
+    "N"
+   ],
+   "adiacenti": [
+    "al_mina",
+    "cilician_strait",
+    "citium",
+    "levantine_sea",
+    "salamis",
+    "tarsus"
+   ],
+   "colore": 96
+  },
+  {
+   "id": "cilician_strait",
+   "nome_en": "Cilician Strait",
+   "nome": "Stretto di Cilicia",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    3511,
+    362
+   ],
+   "raggio": 67,
+   "bordi": [],
+   "adiacenti": [
+    "cilicia",
+    "citium",
+    "minoan_sea",
+    "salamis",
+    "strait_of_al_mina",
+    "tarsus"
+   ],
+   "colore": 97
+  },
+  {
+   "id": "minoan_sea",
+   "nome_en": "Minoan Sea",
+   "nome": "Mare Minoico",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    3410,
+    512
+   ],
+   "raggio": 87,
+   "bordi": [],
+   "adiacenti": [
+    "cilician_strait",
+    "eastern_mediterranean",
+    "icarian_sea",
+    "kydonia",
+    "lydia",
+    "minos",
+    "myrtoan_sea"
+   ],
+   "colore": 98
+  },
+  {
+   "id": "myrtoan_sea",
+   "nome_en": "Myrtoan Sea",
+   "nome": "Mar Mirtoo",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2902,
+    665
+   ],
+   "raggio": 94,
+   "bordi": [],
+   "adiacenti": [
+    "aegean_sea",
+    "central_mediterranean",
+    "eastern_mediterranean",
+    "ionian_sea",
+    "kydonia",
+    "laconia",
+    "minoan_sea",
+    "minos",
+    "mycenae"
+   ],
+   "colore": 99
+  },
+  {
+   "id": "aegean_sea",
+   "nome_en": "Aegean Sea",
+   "nome": "Mar Egeo",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2906,
+    447
+   ],
+   "raggio": 41,
+   "bordi": [],
+   "adiacenti": [
+    "icarian_sea",
+    "mycenae",
+    "myrtoan_sea",
+    "thracian_sea",
+    "trojan_sea"
+   ],
+   "colore": 100
+  },
+  {
+   "id": "icarian_sea",
+   "nome_en": "Icarian Sea",
+   "nome": "Mare Icario",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2947,
+    265
+   ],
+   "raggio": 39,
+   "bordi": [],
+   "adiacenti": [
+    "aegean_sea",
+    "ionia",
+    "lydia",
+    "minoan_sea",
+    "trojan_sea",
+    "troy"
+   ],
+   "colore": 101
+  },
+  {
+   "id": "trojan_sea",
+   "nome_en": "Trojan Sea",
+   "nome": "Mare Troiano",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2885,
+    171
+   ],
+   "raggio": 49,
+   "bordi": [
+    "N"
+   ],
+   "adiacenti": [
+    "aegean_sea",
+    "icarian_sea",
+    "thracian_sea",
+    "troy"
+   ],
+   "colore": 102
+  },
+  {
+   "id": "thracian_sea",
+   "nome_en": "Thracian Sea",
+   "nome": "Mare di Tracia",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2754,
+    215
+   ],
+   "raggio": 69,
+   "bordi": [
+    "N"
+   ],
+   "adiacenti": [
+    "aegean_sea",
+    "mycenae",
+    "thessaly",
+    "trojan_sea"
+   ],
+   "colore": 103
+  },
+  {
+   "id": "ionian_sea",
+   "nome_en": "Ionian Sea",
+   "nome": "Mar Ionio",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2545,
+    695
+   ],
+   "raggio": 85,
+   "bordi": [],
+   "adiacenti": [
+    "adriatic_sea",
+    "central_mediterranean",
+    "gulf_of_taranto",
+    "illyria",
+    "laconia",
+    "mycenae",
+    "myrtoan_sea"
+   ],
+   "colore": 104
+  },
+  {
+   "id": "gulf_of_taranto",
+   "nome_en": "Gulf of Taranto",
+   "nome": "Golfo di Taranto",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2363,
+    619
+   ],
+   "raggio": 91,
+   "bordi": [],
+   "adiacenti": [
+    "adriatic_sea",
+    "brutium",
+    "central_mediterranean",
+    "ionian_sea",
+    "sea_of_sicily",
+    "tarentum"
+   ],
+   "colore": 105
+  },
+  {
+   "id": "adriatic_sea",
+   "nome_en": "Adriatic Sea",
+   "nome": "Mar Adriatico",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2038,
+    241
+   ],
+   "raggio": 58,
+   "bordi": [],
+   "adiacenti": [
+    "apulia",
+    "dalmatia",
+    "gulf_of_dalmatia",
+    "gulf_of_taranto",
+    "illyria",
+    "ionian_sea",
+    "tarentum"
+   ],
+   "colore": 106
+  },
+  {
+   "id": "gulf_of_dalmatia",
+   "nome_en": "Gulf of Dalmatia",
+   "nome": "Golfo di Dalmazia",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    2250,
+    319
+   ],
+   "raggio": 72,
+   "bordi": [
+    "N"
+   ],
+   "adiacenti": [
+    "adriatic_sea",
+    "dalmatia",
+    "noricum",
+    "upper_adriatic"
+   ],
+   "colore": 107
+  },
+  {
+   "id": "upper_adriatic",
+   "nome_en": "Upper Adriatic",
+   "nome": "Alto Adriatico",
+   "tipo": "mare",
+   "casa": "",
+   "isola": "",
+   "centro": [
+    1855,
+    70
+   ],
+   "raggio": 46,
+   "bordi": [
+    "N"
+   ],
+   "adiacenti": [
+    "apulia",
+    "gulf_of_dalmatia",
+    "umbria"
+   ],
+   "colore": 108
+  }
+ ]
+}
