@@ -20,10 +20,8 @@ func _init(t) -> void:
 
 func _ready() -> void:
 	add_theme_stylebox_override("panel", Tema.scatola(Color(0.98, 0.94, 0.83, 0.97), Tema.TERRACOTTA, 3, 10, 14, 18))
-	set_anchors_preset(PRESET_CENTER_TOP)
-	grow_horizontal = GROW_DIRECTION_BOTH
-	position.y = 110
 	custom_minimum_size = Vector2(900, 0)
+	mouse_filter = MOUSE_FILTER_STOP
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	add_child(v)
@@ -49,6 +47,12 @@ func _ready() -> void:
 	_metti("mappa")
 	_metti("civilta")
 	dopo_mossa()
+
+func _process(_d: float) -> void:
+	# sempre centrato in alto, sopra la mappa
+	var p := get_parent() as Control
+	if p:
+		position = Vector2((p.size.x - size.x) * 0.5, 96)
 
 func _metti(k: String) -> void:
 	if visti.has(k) or visti.has("_finito"):

@@ -176,6 +176,8 @@ tav_inviata,Scelta inviata.,Choice sent.
 tav_nessuna_giocabile,Nessuna carta giocabile ora: puoi passare.,No playable card now: you may pass.
 tav_mano_di,Mano di %s,Hand of %s
 tav_scegli_carta,Scegli una carta,Choose a card
+tav_costruisci_merav,Costruisci una Meraviglia (%d),Build a Wonder (%d)
+tav_scegli_merav,Quale Meraviglia costruisci?,Which Wonder do you build?
 tav_investita,Carta in gioco con %d dischi,Card in play with %d disks
 conferma_n,Conferma (%d di %d),Confirm (%d of %d)
 tav_paga_talenti,Talenti da pagare,Talents to pay
@@ -291,7 +293,7 @@ scen_antonio_cleopatra_desc,"Roma contro Egitto su tutta la mappa, Epoche III e 
 tut_t_intro,Benvenuto nel Mare Interno,Welcome to the Inner Sea
 tut_intro,"Guidi l'Egitto contro Troia, un'IA facile. Lo scopo è avere più Punti vittoria (PV) alla fine della quarta Epoca. I PV arrivano soprattutto dalle Città, dalle aree Controllate e dalle Meraviglie.","You lead Egypt against Troy, an easy AI. The goal is to have the most Victory Points (VP) at the end of the fourth Epoch. VPs come mostly from Cities, Controlled areas and Wonders."
 tut_t_mappa,La mappa,The map
-tut_mappa,"Ogni area è terra, mare basso o mare profondo. I tuoi dischi la occupano; se ci sono solo i tuoi la Controlli; 3 o più tuoi dischi in un'area di terra formano una Città (corona d'oro). Trascina per spostare la mappa, usa la rotella o pizzica con due dita per lo zoom. Tieni il dito su un'area per leggerne il nome.","Each area is land, shallow sea or deep sea. Your disks occupy it; if only yours are there you Control it; 3 or more of your disks in a land area form a City (golden crown). Drag to move the map, use the wheel or pinch to zoom. Hold on an area to read its name."
+tut_mappa,"Ogni area è terra, mare basso o mare profondo. I tuoi dischi la occupano; se ci sono solo i tuoi la Controlli; 3 o più tuoi dischi in un'area di terra formano una Città (corona d'oro). Trascina per spostare la mappa, usa la rotella o pizzica con due dita per lo zoom. I nomi italiani delle aree si accendono da Menu, Opzioni.","Each area is land, shallow sea or deep sea. Your disks occupy it; if only yours are there you Control it; 3 or more of your disks in a land area form a City (golden crown). Drag to move the map, use the wheel or pinch to zoom. Area names can be shown from Menu, Options."
 tut_t_civilta,Le civiltà,The civilizations
 tut_civilta,"In alto c'è una scheda per civiltà, nell'ordine di turno: PV, talenti, carte in mano, Città e dischi Pronti. Tocca una scheda per leggere le abilità speciali.","At the top there is a panel for each civilization, in turn order: VP, talents, cards in hand, Cities and Ready disks. Tap a panel to read its special abilities."
 tut_t_ritiro,Ritiro,Retirement

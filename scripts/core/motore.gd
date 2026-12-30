@@ -51,10 +51,23 @@ func carica(dati: Dictionary) -> void:
 	rng.seed = int(st["seme"])
 	rng.state = int(st["rng"])
 
+## Rompe il riferimento circolare Motore <-> Effetti, così la memoria si libera (copie dell'IA, partite simulate)
+func libera() -> void:
+	if eff:
+		eff.m = null
+	eff = null
+
 func clona() -> Motore:
 	var m := Motore.new()
 	st["rng"] = rng.state
+	# la cronaca e la cronologia non servono alle copie dell'IA: non si copiano (sono le parti più grandi)
+	var reg = st["registro"]
+	var sto = st["storia"]
+	st["registro"] = []
+	st["storia"] = []
 	m.st = st.duplicate(true)
+	st["registro"] = reg
+	st["storia"] = sto
 	m.rng.seed = int(st["seme"])
 	m.rng.state = rng.state
 	m.silenzioso = true

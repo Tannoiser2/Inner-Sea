@@ -1,2 +1,267 @@
-# Regolamento {intro}
-In preparazione.
+# Il gioco in breve {intro}
+Guidi una delle grandi civiltà che si affacciarono sul Mediterraneo, il [i]Mare Internum[/i] dei Romani: Roma, Cartagine, Celtiberia, Gallia, Mauretania, Micene, Troia, Fenicia, Minosse o Egitto.
+[img res://assets/boards/mappa.webp 1000]
+Lo scopo è accumulare più [b]Punti vittoria (PV)[/b] delle altre civiltà. I PV arrivano dalle Città, dalle Meraviglie, dal saccheggio delle Città nemiche, dalla ricchezza e dal dominio dei mari.
+La partita dura al massimo quattro [b]Epoche[/b]:
+• Epoca I, l'Età del Bronzo (3000-1200 a.C.)
+• Epoca II, l'Età del Ferro (1200-750 a.C.)
+• Epoca III, l'Ascesa degli imperi (750-100 a.C.)
+• Epoca IV, la Caduta degli imperi (100 a.C.-500 d.C.)
+Ogni Epoca dura da due a quattro turni. Ogni turno ha quattro fasi, sempre in quest'ordine:
+1. [b]Crescita[/b]: ogni civiltà riceve nuovi dischi e li schiera sulla mappa.
+2. [b]Carte[/b]: a turno si giocano carte Fato, si costruiscono Meraviglie o si passa.
+3. [b]Competizione[/b]: si risolvono gli scontri nelle aree Contese.
+4. [b]Resa dei conti[/b]: dominio dei mari, punti, nuovo ordine di turno, regola di Enea, morte improvvisa e pesca.
+Alla fine dell'ultimo turno di ogni Epoca c'è una quinta fase, la [b]Fine dell'Epoca[/b].
+Gli scenari del Playbook possono cominciare in un'Epoca successiva, finire prima, avere condizioni di vittoria diverse o regole speciali.
+Questa è la versione digitale non ufficiale della Ludoteca Digitale. Il gioco originale è di Christopher Vorder Bruegge e Mark McLaughlin, pubblicato da GMT Games nel 2019.
+
+# Termini importanti {termini}
+## Fazione
+I Barbari e ciascuna civiltà sono fazioni. Tutte le fazioni si oppongono fra loro, anche se le guida lo stesso giocatore.
+## Barbari
+Entrano in gioco con le carte e usano i dischi neri. Non sono una civiltà: le loro pile non sono mai Città e non si saccheggiano, e le carte che parlano di civiltà non li toccano.
+## Accampamento, Insediamento, Città
+In un'area, una pila di [b]1 disco[/b] di una fazione è un Accampamento; una pila di [b]esattamente 2 dischi[/b] è un Insediamento; in un'area di terra (solo lì) una pila di [b]3 o più dischi[/b] di una civiltà è una [b]Città[/b]. Sulla mappa digitale le Città hanno una corona d'oro sopra la pila.
+## Occupare e Controllare
+Una fazione [b]occupa[/b] un'area se ci ha almeno un disco. La [b]Controlla[/b] se è l'unica fazione presente.
+## Conteso
+Un'area è [b]Contesa[/b] se ci sono più fazioni e almeno una ha 2 o più dischi. Nelle aree Contese si combatte nella Fase di Competizione. Nei mari profondi non c'è mai competizione.
+## Dominare
+Una civiltà che Controlla un mare basso lo [b]Domina[/b] se Controlla anche tutte le aree di terra adiacenti.
+## Riserva e Pronti
+I dischi fuori dalla mappa stanno nella [b]riserva[/b] della civiltà. «Rimuovere» un disco significa rimetterlo nella riserva; «piazzare» significa prenderlo dalla riserva, salvo indicazioni diverse. I dischi neri e bianchi hanno riserve proprie. I [b]Pronti[/b] sono i dischi preparati nella Crescita per lo schieramento.
+## Talenti
+Sono la ricchezza (dischi bianchi nel Tesoro). Un talento serve a: evitare la perdita di un disco; comprare una carta nella Pesca; a fine Epoca ogni 3 talenti valgono 1 PV, poi il Tesoro si svuota.
+## Tipi di carte Fato
+• [b]N[/b] (Negazione): annulla un'altra carta giocata.
+• [b]C[/b] (Competizione): si gioca solo nella Fase di Competizione.
+• [b]I[/b] (Investimento): resta scoperta sul tavolo con dei dischi sopra, da usare più tardi.
+• [b]E[/b] (Evento): in orizzontale, va giocata subito quando viene pescata o rivelata.
+• Alcuni personaggi sono [b]Grandi personaggi[/b].
+In fondo alla carta la legenda dice che cosa succede dopo averla giocata (rimescolata nel mazzo, accantonata fino a fine Epoca, rimossa, scartata quando finiscono i dischi). Senza legenda si scarta.
+[carta 8,74,90,62]
+
+# La mappa {mappa}
+La mappa è divisa in [b]aree[/b] con un nome: aree di terra (marroni) e aree di mare (blu). Due aree sono adiacenti se hanno un confine in comune; il Nilo disegnato in Delta del Nilo, Egitto e Kush non è un confine.
+## Isole
+Alcune aree di terra o gruppi di aree sono isole, circondate da un bordo giallo: ogni area di un'isola è adiacente a tutti i mari che toccano il suo bordo giallo (per esempio Sardegna e Nora sono entrambe adiacenti al Golfo di Capua). Le isolette scure senza nome non sono aree.
+## Mari bassi e profondi
+I due mari blu scuro (Mediterraneo centrale e Mediterraneo orientale) sono [b]mari profondi[/b]; gli altri sono mari bassi. In un mare profondo una civiltà può entrare solo dall'Epoca IV (Minosse e Fenicia sempre) e con al massimo 1 disco. L'Atlantico è un mare basso.
+## Aree d'origine
+Le dieci aree chiare con un simbolo sono le aree d'origine delle civiltà. Nella preparazione libera nessun disco va dentro o accanto all'area d'origine di un'altra civiltà.
+## Mappe ridotte
+Alcuni scenari usano solo una parte della mappa: le aree oltre la linea indicata sono scurite e non si possono usare.
+
+# Preparazione {preparazione}
+La versione digitale prepara tutto da sola. Nella schermata «Nuova partita» scegli lo scenario e, per ogni posto, il nome, chi gioca (Umano qui, Telefono o online, IA con la sua forza e il suo carattere, Nessuno), il colore e, se vuoi, la civiltà.
+## Ordine e civiltà
+L'ordine di turno iniziale è casuale. Nell'ordine, ogni posto sceglie una delle civiltà dello scenario.
+## Dischi iniziali
+Negli scenari base la disposizione è fissa (quella del regolamento). Nella preparazione libera del Playbook ogni civiltà mette 12 dischi: 2 nell'area d'origine, 2 in ogni area di terra adiacente, poi 1 in ogni mare adiacente; quelli che restano vanno in aree vuote accanto ad aree già occupate (fino a 2 per area di terra, 1 per mare) o 1 in più in aree già occupate. Mai dentro o accanto all'area d'origine di un'altra civiltà.
+## Mazzo
+Si tolgono i sette Eventi, si mescolano le altre carte, si mettono da parte 5 carte per ogni civiltà; si mescolano gli Eventi con il resto e sopra si rimettono le carte messe da parte. Ogni civiltà pesca 5 carte. Le sette Meraviglie sono disponibili.
+## Limite della mano
+Al massimo 6 carte: chi ne ha 7 o più scarta subito l'eccesso (dopo aver risolto gli Eventi pescati).
+
+# Limiti di impilamento {impilamento}
+I dischi bianchi non contano mai per i limiti.
+## Crescita e Carte
+Ogni fazione al massimo: [b]4[/b] dischi in un'area di terra, [b]2[/b] in un mare basso, [b]1[/b] in un mare profondo. L'eccesso si rimuove subito.
+## Competizione
+Nessun limite, tranne i mari profondi (1 disco).
+## Resa dei conti
+Al massimo [b]3[/b] dischi in un'area di terra, 2 in un mare basso, 1 in un mare profondo. All'inizio della Resa dei conti si tolgono i dischi in eccesso rimasti dalla Competizione.
+Il quarto disco in un'area di terra rappresenta un'ondata di espansione o di difesa: chi muove prima può rinforzare una Città, chi muove dopo può entrare con 4 dischi in una Città nemica.
+
+# Fase di Crescita {crescita}
+Ogni civiltà, nell'ordine di turno, fa tutti e quattro i passi prima di passare alla successiva.
+## 1. Ritiro
+Puoi togliere dalla mappa quanti dischi vuoi, purché non facciano parte di Città, e rimetterli nella riserva.
+## 2. Acquisizione
+Sposta dischi dalla riserva ai Pronti:
+• 1 per ogni area di terra con un tuo [b]Insediamento[/b] (esattamente 2 dischi; Accampamenti e Città non crescono);
+• 1 ogni 2 [b]mari bassi[/b] che occupi (i mari profondi non contano);
+• 1 per ogni civiltà avversaria che ha un disco dentro o accanto a un'area di terra o di mare basso che occupi ([b]commercio[/b]);
+• quelli dati dalle abilità della tua civiltà e dalle tue Meraviglie attive.
+Ricevi sempre almeno [b]3 dischi[/b] (se nella riserva ne hai meno, prendi quelli che ci sono).
+## 3. Reinsediamento
+Puoi riprendere fino a 1 disco da ognuna delle tue Città e metterlo fra i Pronti.
+## 4. Schieramento
+Metti sulla mappa i dischi Pronti (rispettando i limiti); quelli non usati tornano nella riserva. Puoi mettere un disco:
+• in un'area che Controlli o in un'area Contesa che occupi;
+• in un'area adiacente a un'area che Controlli;
+• in un'area adiacente a un'area Contesa che occupi, ma solo se lì hai almeno tanti dischi quanti ciascuna fazione avversaria;
+• dentro o accanto alla tua area d'origine, ma solo se non hai nessun disco sulla mappa.
+I dischi appena messi contano subito: puoi «incatenarli» verso l'esterno, area dopo area. Puoi entrare in aree con dischi avversari, creando aree Contese.
+Nella versione digitale le aree dove puoi mettere un disco si illuminano: tocca l'area sulla mappa o il suo nome nell'elenco.
+
+# Fase delle carte {carte}
+A turno, nell'ordine, ogni civiltà fa una di queste tre cose:
+• gioca una carta Fato;
+• costruisce una Meraviglia (al massimo una per turno);
+• passa.
+Si continua finché tutte hanno passato. Chi ha passato deve passare ogni volta, ma può ancora giocare carte di Negazione.
+Nella versione digitale [b]le carte sono i comandi[/b]: tocca una carta col bordo dorato per giocarla; tieni premuto (o tasto destro) per ingrandirla.
+## La regola d'oro
+Quando una carta contraddice il regolamento o l'abilità di una civiltà, vince la carta.
+## Risolvere una carta
+Chi gioca una carta dice come e dove agirà; poi gli avversari possono rispondere con una Negazione. Gli effetti si applicano per quanto possibile, nell'ordine scritto, ignorando solo ciò che è impossibile.
+## Negazione
+Le carte con la N annullano del tutto la carta indicata: la carta annullata si scarta qualunque sia la sua legenda e non ha alcun effetto. Una Negazione può annullare un'altra Negazione: in quel caso la terza carta ha effetto.
+## Investimenti
+Le carte con la I vanno scoperte sul tavolo con sopra i dischi indicati presi dalla riserva (se non bastano, quelli che ci sono). Dicono quando togliere i dischi per avere il beneficio; quando finiscono i dischi si scartano.
+## Eventi
+Chi pesca un Evento lo rivela e lo gioca subito, poi pesca un'altra carta al suo posto. Se si rivela un Evento dalla cima del mazzo, si risolve subito prima di continuare. Più Eventi insieme si risolvono dal numero più alto al più basso.
+## Piazzare e rimuovere
+Salvo indicazioni diverse, i dischi piazzati dalle carte vanno in qualsiasi area, e quelli rimossi possono essere di qualsiasi area e fazione.
+## Perdita alternativa
+Ogni volta che una tua civiltà dovrebbe perdere un disco dalla mappa, per qualsiasi motivo, puoi invece [b]perdere 1 talento[/b] o [b]scartare 1 carta[/b]: il disco resta dov'è. Se perdono dischi più civiltà insieme, si sceglie nell'ordine di turno.
+## Limite dei Barbari
+Se una carta deve mettere più dischi neri di quanti ne restano, si prendono da altre aree della mappa.
+## Carte Competizione
+Le carte con la C non si giocano nella Fase delle carte.
+
+# Meraviglie {meraviglie}
+Nella Fase delle carte puoi costruire una Meraviglia ancora disponibile, al massimo una per turno. Costa [b]5 risorse[/b], in qualsiasi combinazione di:
+• 1 tuo disco tolto dalla mappa;
+• 1 talento del Tesoro;
+• 1 carta scartata dalla mano;
+con almeno [b]2 dischi[/b] tolti dalla mappa. L'Architetto riduce il costo a 3, con almeno un disco dalla mappa.
+Quando la costruisci, la carta va davanti a te, ci metti sopra i dischi indicati (se la riserva non basta, non puoi costruirla) e metti il blocco in un'area di terra che Controlli e che non abbia già una Meraviglia.
+Una Meraviglia funziona solo se occupi l'area del suo blocco. Ogni volta che la usi togli un disco dalla carta.
+[img res://assets/cards/wonder/004.webp 520]
+## Le sette Meraviglie
+• [b]Grande Faro[/b] (Crescita): nell'Acquisizione togli un disco dalla carta; nello Schieramento lo metti con un altro disco della riserva in un'area adiacente a una che occupi, poi guadagni 1 talento.
+• [b]Grandi Giardini[/b] (Crescita): togli un disco dalla carta; nello Schieramento lo metti con un altro disco in aree che occupi.
+• [b]Scala verso Dio[/b] (Crescita): togli un disco dalla carta; nello Schieramento lo metti in un'area che occupi, poi guadagni 1 talento.
+• [b]Grande Biblioteca[/b] (Pesca): all'inizio della tua Pesca togli un disco; peschi 3 carte, ne tieni una e scarti le altre.
+• [b]Mausoleo[/b] (Pesca): all'inizio della Pesca togli un disco; mescoli gli scarti coperti, ne prendi a caso fino a 3, ne tieni una e scarti le altre.
+• [b]Grande Tempio[/b] (Competizione): sopra ci sono 5 dischi tuoi e 5 bianchi. Una volta per turno, all'inizio di una Competizione con almeno un tuo disco, togli un disco bianco e uno tuo dalla carta, mettili nell'area e rimuovi un disco avversario.
+• [b]Grande Piramide[/b] (Ordine di turno): all'inizio del Passo di Enea rimetti un disco nella riserva, guadagni 1 talento e puoi scambiare la tua posizione nell'ordine di turno con una civiltà avversaria.
+
+# Fase di Competizione {competizione}
+Si combatte in ogni area con 2 o più dischi di una fazione e almeno un disco di un'altra fazione (le aree Contese). Le aree vuote e quelle con al massimo un disco per fazione restano in pace.
+## Ordine
+Le competizioni si risolvono una alla volta, da nord-est a sud-ovest: dall'area Contesa più vicina all'angolo in alto a destra della mappa fino a quella più vicina all'angolo in basso a sinistra.
+## Procedura di ogni competizione
+1. Ogni civiltà presente, nell'ordine di turno, può giocare coperte quante carte Competizione vuole, e annunciare l'uso di un'abilità o di una Meraviglia adatta.
+2. Le carte Competizione si rivelano insieme; si possono giocare Negazioni contro di esse.
+3. Nell'ordine di turno si risolvono le Meraviglie annunciate, poi le abilità, poi le carte non annullate.
+4. Le fazioni perdono un disco alla volta: prima, insieme, ogni fazione con esattamente 1 disco nell'area; poi ogni fazione con esattamente 2 dischi; poi con 3, e così via. I dischi bianchi alleati di una civiltà si tolgono prima dei suoi. Il round si ferma appena: ogni fazione ha perso un disco; oppure ogni fazione ha 1 o 0 dischi; oppure resta una sola fazione.
+5. Se l'area è ancora Contesa si ripete il passo 4.
+6. Si controlla il bottino, poi si passa alla competizione successiva.
+Alla fine l'area è vuota, oppure resta una sola fazione, oppure restano più fazioni con al massimo un disco ciascuna.
+Le carte Competizione possono togliere dischi e far sì che un'area non sia più Contesa: allora quella competizione non si fa.
+## Dischi bianchi alleati
+I dischi bianchi messi da carte, Meraviglie o abilità sono alleati temporanei di una civiltà: sono i primi a essere tolti, tornano sempre nella riserva bianca e a fine Fase quelli rimasti si tolgono dalla mappa.
+## Bottino (saccheggio delle Città)
+Alla fine di una competizione in un'area di terra, una civiltà guadagna 1 talento e 1 PV se Controlla l'area e se durante la competizione sono stati tolti 3 o più dischi di una stessa civiltà avversaria (non Barbari, non bianchi). Al massimo 1 talento e 1 PV per competizione. I talenti del bottino non si spendono durante la Competizione: passano nel Tesoro alla fine della Fase.
+
+# Resa dei conti {resa}
+Sei passi, uno dopo l'altro. All'inizio si tolgono i dischi oltre i limiti della Resa dei conti.
+## 1. Dominio dei mari
+In ogni mare basso, la civiltà che lo occupa e Controlla tutte le aree di terra adiacenti lo Domina: si tolgono tutti i dischi avversari da quel mare.
+## 2. Punti vittoria
+Ogni civiltà guadagna 1 PV per ogni sua Città e 1 PV per ogni sua Meraviglia (non sepolta) che condivide un'area di terra con un suo disco. Poi si applicano le abilità di Minosse e Fenicia.
+## 3. Nuovo ordine di turno
+Gioca per prima la civiltà con più Città, poi le altre. A parità di Città sceglie la posizione la civiltà con meno PV; se c'è parità anche nei PV si decide a caso.
+## 4. Passo di Enea
+Nell'ordine di turno, una civiltà può invocare una volta per partita la [b]regola di Enea[/b] (mai nell'ultima Epoca) se ha almeno 5 PV in meno di ogni altra civiltà oppure nessun disco sulla mappa. Allora:
+1. toglie i dischi dalle sue Meraviglie e dagli Investimenti (gli Investimenti si scartano, le Meraviglie restano);
+2. i suoi dischi sulla mappa diventano Barbari;
+3. tiene la sua civiltà o ne sceglie una non in gioco;
+4. mette 16 dischi fra i Pronti, più 2 per ogni Epoca già finita;
+5. sceglie un'area di terra che non sia l'area d'origine di una civiltà avversaria attiva e piazza i dischi: almeno uno nell'area scelta, poi con le regole dello Schieramento.
+Tiene carte, talenti e PV.
+## 5. Morte improvvisa
+• Turno 1: si passa alla Pesca.
+• Turno 2: si rivela la prima carta del mazzo; se nel suo numero c'è la cifra 2, l'Epoca finisce subito (niente Pesca).
+• Turno 3: come sopra, ma con la cifra 2 oppure 3.
+• Turno 4: l'Epoca finisce (niente Pesca).
+La carta rivelata, se non è un Evento, torna nel mazzo e si rimescola.
+## 6. Pesca
+Nell'ordine di turno ogni civiltà pesca 3 carte, più 1 ogni 4 Città, più 1 per ogni talento speso (annunciato prima di pescare). Meraviglie, Investimenti e abilità possono dare altre pescate all'inizio di questo passo. Gli Eventi pescati si risolvono e si sostituiscono; oltre 6 carte si scarta l'eccesso.
+
+# Fine dell'Epoca {fine_epoca}
+Quando un'Epoca finisce (dopo il turno 4 o per la morte improvvisa):
+## Se non era l'ultima Epoca
+1. Tutte le civiltà scartano la mano.
+2. Gli scarti e le carte accantonate si rimescolano nel mazzo.
+3. Si rivela la prima carta del mazzo e si applica l'evento della [b]tabella di Cambio d'Epoca[/b] (se è un Evento 98-101 si risolve anche quello).
+4. Punti d'Epoca: 1 PV alla civiltà con più Città (a parità nessuno); 1 PV a quella che occupa più aree con le sue Meraviglie costruite (a parità nessuno); 1 PV ogni 3 mari bassi Dominati; 1 PV ogni 3 talenti. Poi i Tesori si svuotano.
+5. Ogni civiltà, nell'ordine, pesca 5 carte.
+6. Comincia l'Epoca successiva dal turno 1.
+## Se era l'ultima Epoca
+Si contano i punti d'Epoca come sopra e la partita finisce.
+## Tabella di Cambio d'Epoca
+• 1-6 · [b]La peste viaggia per mare[/b]: si tolgono 2 dischi da ogni Città adiacente a un mare occupato.
+• 7-12 · [b]Irrazionalismo e disordini[/b]: ogni civiltà perde 1 PV per ogni sua Città.
+• 13-19 · [b]Uno tsunami spazza il Mare Interno[/b]: in ogni area di mare si toglie 1 disco di ogni colore.
+• 20-26 · [b]I tradizionalisti resistono[/b]: la civiltà con più PV perde 3 PV, quella con più Città perde 3 PV; chi è in entrambi i casi perde 5 PV invece di 6.
+• 27-33 · [b]L'ira di Dio[/b]: la civiltà con più PV perde 1 PV ogni due Città.
+• 34-40 · [b]Decadenza urbana[/b]: la civiltà con più Città perde tutti i talenti e 1 PV ogni due Città.
+• 41-47 · [b]Crisi dinastica[/b]: la civiltà con più PV perde il 10% dei PV e nella prossima Pesca pesca una carta in meno.
+• 48-54 · [b]Le foreste disboscate[/b]: la civiltà con più dischi in mare perde 1 PV ogni tre dischi in mare.
+• 55-61 · [b]Siccità apocalittica[/b]: si tolgono tutti i dischi da ogni area di terra che contiene un Accampamento.
+• 62-68 · [b]Un clima più mite[/b]: ogni civiltà, nell'ordine, può mettere fino a 5 dischi in aree che occupa; poi si applica un altro evento.
+• 69-75 · [b]Svalutazione della moneta[/b]: invece di 5 carte, le prime due civiltà per PV ne pescano 2, la terza e la quarta 3, la quinta e la sesta 4.
+• 76-82 · [b]Un sospiro di sollievo[/b]: si pescano 6 carte invece di 5.
+• 83-89 · [b]Gli dèi sorridono[/b]: ogni civiltà sceglie una sua Meraviglia (attiva o sepolta) con meno di 5 dischi: si rinnova come appena costruita. Se nessuna Meraviglia si può scegliere, vale come L'ira di Dio.
+• 90-97 · [b]Economie fiorenti[/b]: ogni civiltà guadagna 1 talento ogni due Città (arrotondando per eccesso).
+• 98-103 · [b]I barbari alle porte[/b]: si rivelano carte finché escono due fra gli Eventi 98, 99, 100 e 101 (o finisce il mazzo); si risolvono quei due, poi tutte le carte rivelate tornano nel mazzo.
+
+# Fine della partita {fine}
+Vince la civiltà con più PV. In caso di parità, nell'ordine:
+1. chi occupa più aree con le proprie Meraviglie costruite;
+2. chi ha più Città;
+3. chi ha più dischi sulla mappa;
+4. chi occupa più aree;
+5. altrimenti è un pareggio.
+Alcuni scenari storici hanno la [b]Patria conquistata[/b]: chi alla fine di una Fase di Competizione Controlla entrambe le aree indicate vince subito.
+A fine partita puoi rivedere tutta la partita con il replay continuo e scaricare il LOG.
+
+# Diplomazia e regole opzionali {diplomazia}
+Non si possono mostrare o descrivere le proprie carte, né scambiare carte, dischi, talenti o PV fra civiltà. Gli accordi a voce sono permessi ma non vincolano.
+## Evento finale (facoltativo)
+Se tutti sono d'accordo, alla fine dell'ultima Epoca si rivelano carte finché ne esce una con numero inferiore a 69 e si applica il suo evento della tabella.
+## Orde barbariche (facoltativo)
+Con meno di 6 giocatori si possono aggiungere ai Barbari i dischi di un colore non usato.
+
+# Le civiltà {civilta}
+Ogni civiltà ha abilità speciali. Le trovi anche toccando una civiltà in alto sul tavolo e nell'Enciclopedia.
+[img res://assets/civs/emblema_roma.png 96]
+[b]Roma[/b] · SPQR e alleati italici. All'inizio dello Schieramento, con una Città romana in Roma o accanto, pesca 1 carta oppure prepara 2 dischi; senza Città può piazzare 1 disco in Roma o accanto. Nelle Epoche I-III, una volta per turno all'inizio di una Competizione, dischi bianchi in Roma e in al massimo 2 aree di terra Contese accanto. Nell'Epoca IV, Roma imperiale: alla prima Competizione di ogni turno un disco bianco in Roma o accanto e in al massimo altre 2 aree occupate da Roma.
+[b]Cartagine[/b] · Famiglia Barca. Una volta per turno, all'inizio di una Competizione, un disco bianco in Cartagine, uno in un'area di terra Contesa e uno in un mare Conteso dove c'è un disco cartaginese.
+[b]Celtiberia[/b] · Lavorazione dei metalli. Nell'Acquisizione 1 disco in più; 1 talento se c'è un disco celtico in Celtiberia o accanto, 1 in più se c'è una Città.
+[b]Gallia[/b] · Cultura guerriera e ricca. All'inizio della Fase di Competizione 1 talento, un disco gallico in un'area di terra Contesa con 2 o più dischi gallici e un disco bianco in un'altra.
+[b]Mauretania[/b] · Carovane sahariane: 1 disco in più nell'Acquisizione e 1 talento se c'è una Città in Mauretania o accanto. Cavalleria leggera: una volta per turno un disco bianco in un'area di terra Contesa.
+[b]Micene[/b] · Opliti: una volta per turno dischi bianchi in al massimo 2 aree di terra Contese. Eroi omerici: il primo bottino del turno vale 2 talenti.
+[b]Minosse[/b] · Potenza marittima: mari profondi sempre, dischi bianchi nei mari alla prima Competizione di ogni turno, 1 PV ogni 3 mari bassi Controllati.
+[b]Troia[/b] · Mura della città: con almeno 2 dischi in Troia le carte non possono togliere dischi troiani da Troia (tranne il Traditore). Alleate amazzoni: 1 talento con una Città in Troia o accanto; una volta per turno un disco bianco in Troia e uno in un'area di terra Contesa.
+[b]Fenicia[/b] · Navigazione: mari profondi sempre e 1 disco in più vicino al mare nello Schieramento. Alfabeto: dopo la Pesca puoi scartare una carta per pescarne 2 e tenerne una. Commercio: 1 PV ogni 4 mari bassi occupati.
+[b]Egitto[/b] · Dono del Nilo: 1 disco in più se occupi un'area del Nilo; con una Città sul Nilo un altro disco e 1 talento.
+
+# Scenari {scenari}
+## Regolamento base
+Da 2 a 6 civiltà con la disposizione fissa del regolamento: 2 (Egitto e Troia, mappa orientale), 3 (Celtiberia, Cartagine, Micene, mappa occidentale estesa), 4, 5 e 6 su tutta la mappa.
+## Situazioni libere del Playbook
+Scelta libera da 2 a 6 civiltà, Quattro nel mezzo, Quattro angoli, Quattro pilastri, Est contro Ovest, Sei civiltà, e le varianti su mappe ridotte (Oriente, Occidente, Popoli del mare). Si usa la preparazione libera.
+## Situazioni storiche del Playbook
+Le guerre puniche, La seconda guerra punica, Cesare e Pompeo, Antonio e Cleopatra: iniziano in un'Epoca successiva, con regole speciali e talvolta con la Patria conquistata.
+Gli scenari maggiori del Playbook (Caduta di Roma, Annibale, Greci e Persiani, Alessandro, Dario III, il Dio-re d'Egitto), il solitario con le civiltà automatiche e la creazione di scenari arriveranno nelle prossime tappe: i limiti attuali sono descritti nel file KNOWN_ISSUES del progetto.
+
+# Come si gioca qui {app}
+## Il tavolo
+In alto ci sono Epoca, turno, fase e una scheda per ogni civiltà nell'ordine di turno (PV, talenti, carte, Città, Pronti); tocca una scheda per vederne le abilità. Al centro la mappa: trascina per spostarla, rotella o due dita per lo zoom, doppio clic per rivederla tutta. In basso a sinistra la richiesta in corso, a destra la tua mano.
+## Decidere
+Le aree selezionabili si illuminano. Le carte giocabili hanno il bordo dorato. Quando perdi dischi puoi pagarli con talenti o carte; quando costruisci una Meraviglia tocca le tue aree per togliere i dischi e aggiungi talenti o carte.
+## Più giocatori sullo stesso schermo
+Fra un giocatore umano e l'altro compare un sipario: chi non tocca non guarda lo schermo.
+## Telefoni e televisore
+Con i posti «Telefono» il gioco apre una stanza e mostra un QR code: ogni giocatore lo inquadra e gioca dal suo telefono, mentre la mappa resta sul televisore o sul tablet. Se la connessione cade, basta riaprire la pagina: il posto resta suo. Un altro computer con il gioco completo può entrare con «Entra in una stanza». I televisori che non aprono il gioco possono usare lo schermo leggero.
+Nota: per ora la stanza usa la regola comune della ludoteca, perciò le mani sono nascoste dall'interfaccia ma non dal database.
+## IA
+Ogni posto può essere un'IA, con quattro livelli (Facile, Normale, Difficile, Esperto) e un carattere (Equilibrata, Aggressiva, Prudente, Mercante, Marinara, Opportunista, Imprevedibile). L'IA non bara: non vede le mani degli avversari né il mazzo; nei momenti importanti prova le mosse su copie della partita in cui le carte nascoste vengono rimescolate a caso. Si può giocare anche con sole IA e guardare.
+## Salvataggi, replay e LOG
+La partita si salva da sola: dal menu si riprende con «Continua la partita». A fine partita c'è il replay continuo e si scarica il LOG, utile per allenare le IA.

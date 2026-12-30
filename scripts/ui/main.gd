@@ -14,6 +14,8 @@ func _ready() -> void:
 	theme = Tema.tema()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_carica_impostazioni()
+	get_tree().root.size_changed.connect(_adatta_scala)
+	_adatta_scala()
 	rete = Rete.new()
 	rete.name = "Rete"
 	add_child(rete)
@@ -34,6 +36,28 @@ func _ready() -> void:
 	else:
 		mostra(Avvio.new(self))
 
+## La base di disegno segue la forma dello schermo: 16:9 = 1920x1080, 4:3 (iPad) = 1440x1080,
+## verticale (telefono, tablet in piedi) = 1080 di larghezza. Così testi e pulsanti restano grandi.
+func _adatta_scala() -> void:
+	var w := get_tree().root.size
+	if w.x <= 0 or w.y <= 0:
+		return
+	var r := float(w.x) / float(w.y)
+	var base := Vector2i(1920, 1080)
+	if r < 0.9:
+		base = Vector2i(1080, 1500)
+	elif r < 1.25:
+		base = Vector2i(1280, 1080)
+	elif r < 1.62:
+		base = Vector2i(1440, 1080)
+	var scala_testo := float(impostazioni.get("testo", 1.0))
+	base = Vector2i(int(base.x / scala_testo), int(base.y / scala_testo))
+	if get_tree().root.content_scale_size != base:
+		get_tree().root.content_scale_size = base
+
+static func stretto(c: Control) -> bool:
+	return c.get_viewport_rect().size.x < 1300
+
 func _carica_impostazioni() -> void:
 	if FileAccess.file_exists(FILE_IMPOSTAZIONI):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(FILE_IMPOSTAZIONI))
@@ -46,6 +70,7 @@ func salva_impostazioni() -> void:
 		fa.store_string(JSON.stringify(impostazioni))
 	TranslationServer.set_locale(impostazioni["lingua"])
 	Audio.applica(impostazioni)
+	_adatta_scala()
 
 func mostra(c: Control) -> void:
 	if corrente:

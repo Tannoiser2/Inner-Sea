@@ -14,7 +14,11 @@ var tutorial: Tutorial
 
 # interfaccia
 var mappa: MappaUI
-var barra_civ: HBoxContainer
+var barra_civ: HFlowContainer
+var pannello_prompt: PanelContainer
+var opzioni_scorri: ScrollContainer
+var colonna_mano: VBoxContainer
+var basso_box: BoxContainer
 var info_turno: Label
 var info_fase: Label
 var info_mazzo: Label
@@ -73,6 +77,7 @@ func _init(r, c: Dictionary, s: Dictionary = {}) -> void:
 func _ready() -> void:
 	theme = regia.theme
 	_costruisci()
+	_disposizione.call_deferred()
 	if cfg.has("ospite"):
 		modalita = "ospite"
 		_avvia_ospite()
@@ -117,7 +122,7 @@ func _costruisci() -> void:
 	hb.add_theme_constant_override("separation", 10)
 	barra.add_child(hb)
 	var tempo := VBoxContainer.new()
-	tempo.custom_minimum_size.x = 250
+	tempo.custom_minimum_size.x = 200
 	tempo.add_theme_constant_override("separation", 0)
 	hb.add_child(tempo)
 	info_turno = Tema.etichetta("", 22, Tema.ORO, true)
@@ -126,8 +131,9 @@ func _costruisci() -> void:
 	tempo.add_child(info_turno)
 	tempo.add_child(info_fase)
 	tempo.add_child(info_mazzo)
-	barra_civ = HBoxContainer.new()
-	barra_civ.add_theme_constant_override("separation", 6)
+	barra_civ = HFlowContainer.new()
+	barra_civ.add_theme_constant_override("h_separation", 6)
+	barra_civ.add_theme_constant_override("v_separation", 4)
 	barra_civ.size_flags_horizontal = SIZE_EXPAND_FILL
 	hb.add_child(barra_civ)
 	var comandi := HBoxContainer.new()
@@ -148,12 +154,14 @@ func _costruisci() -> void:
 	pannello_basso.add_theme_stylebox_override("panel", Tema.scatola(Color("1a140d"), Tema.BRONZO, 0, 0, 0, 8))
 	pannello_basso.custom_minimum_size.y = 290
 	v.add_child(pannello_basso)
-	var hbasso := HBoxContainer.new()
+	var hbasso := BoxContainer.new()
+	basso_box = hbasso
 	hbasso.add_theme_constant_override("separation", 12)
 	pannello_basso.add_child(hbasso)
 	var pp := PanelContainer.new()
 	pp.add_theme_stylebox_override("panel", Tema.scatola(Tema.PERGAMENA, Tema.BRONZO, 2, 8, 0, 12))
 	pp.custom_minimum_size.x = 640
+	pannello_prompt = pp
 	hbasso.add_child(pp)
 	var vp := VBoxContainer.new()
 	vp.add_theme_constant_override("separation", 6)
@@ -167,6 +175,7 @@ func _costruisci() -> void:
 	var sc := ScrollContainer.new()
 	sc.size_flags_vertical = SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	opzioni_scorri = sc
 	vp.add_child(sc)
 	opzioni = HFlowContainer.new()
 	opzioni.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -178,6 +187,7 @@ func _costruisci() -> void:
 	conferma.pressed.connect(_conferma)
 	vp.add_child(conferma)
 	var vm := VBoxContainer.new()
+	colonna_mano = vm
 	vm.size_flags_horizontal = SIZE_EXPAND_FILL
 	vm.add_theme_constant_override("separation", 4)
 	hbasso.add_child(vm)
@@ -203,6 +213,7 @@ func _costruisci() -> void:
 	mano_box.add_theme_constant_override("separation", 10)
 	mano_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	mano_scorri.add_child(mano_box)
+	mano_scorri.resized.connect(_mano_ridimensionata)
 	nota_attesa = Tema.etichetta("", 20, Tema.PERGAMENA)
 	nota_attesa.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nota_attesa.visible = false
@@ -265,10 +276,24 @@ func _costruisci() -> void:
 	var pronto := Tema.pulsante(tr("sipario_pronto"), 30, 420)
 	pronto.pressed.connect(_alza_sipario)
 	vs.add_child(pronto)
+	resized.connect(_disposizione)
 	overlay = Control.new()
 	overlay.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	overlay.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(overlay)
+
+## Schermi stretti (telefono o tablet in verticale): richiesta sopra la mano invece che a fianco
+func _disposizione() -> void:
+	if basso_box == null:
+		return
+	var verticale := size.x < 1300
+	basso_box.vertical = verticale
+	pannello_prompt.custom_minimum_size.x = 0 if verticale else (560 if size.x < 1700 else 640)
+	prompt_testo.custom_minimum_size.x = (size.x - 60) if verticale else pannello_prompt.custom_minimum_size.x - 40
+	pannello_basso.custom_minimum_size.y = 560 if verticale else 290
+	pannello_prompt.size_flags_vertical = SIZE_SHRINK_BEGIN if verticale else SIZE_FILL
+	opzioni_scorri.custom_minimum_size.y = 120 if verticale else 0
+	colonna_mano.size_flags_vertical = SIZE_EXPAND_FILL
 
 # =====================================================================================
 # CICLO
@@ -437,7 +462,7 @@ func _barra_civ() -> void:
 		var attivo: bool = c == chi_agisce
 		var col := Tema.colore_civ(st, c)
 		p.add_theme_stylebox_override("panel", Tema.scatola(Color("1f2d3a") if not attivo else Color("3a2f18"), col if not attivo else Tema.ORO, 3 if attivo else 2, 6, 0, 6))
-		p.custom_minimum_size.x = 190
+		p.custom_minimum_size.x = 176
 		p.tooltip_text = _descrivi_civ(c)
 		p.gui_input.connect(func(e):
 			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
@@ -901,6 +926,11 @@ func _conferma() -> void:
 # MANO
 # =====================================================================================
 
+func _svuota_mano() -> void:
+	for x in mano_box.get_children():
+		mano_box.remove_child(x)
+		x.queue_free()
+
 func _dim_carta() -> Vector2:
 	var h: float = mano_scorri.size.y - 6.0
 	if h < 120.0:
@@ -908,35 +938,60 @@ func _dim_carta() -> Vector2:
 	return Vector2(h * 5.0 / 7.0, h)
 
 ## Mostra la mano di una civiltà; attive: carte cliccabili; extra: Meraviglie costruibili in coda
+var _ultima_mano: Array = []
+var _rifai_mano := false
+
+func _mano_ridimensionata() -> void:
+	if _rifai_mano or _ultima_mano.is_empty():
+		return
+	_rifai_mano = true
+	await get_tree().process_frame
+	_rifai_mano = false
+	if _ultima_mano.size() == 5:
+		callv("_mano", _ultima_mano)
+	elif _ultima_mano.size() == 2:
+		callv("_mano_scelta", _ultima_mano)
+
 func _mano(c: String, attive: Array = [], azione: Callable = Callable(), merav: Array = [], azione_m: Callable = Callable()) -> void:
-	for x in mano_box.get_children():
-		x.queue_free()
+	_ultima_mano = [c, attive, azione, merav, azione_m]
+	_svuota_mano()
 	if c == "" or not m.st["civ"].has(c):
 		mano_titolo.text = ""
 		return
 	var C: Dictionary = m.st["civ"][c]
 	mano_titolo.text = tr("tav_mano_di") % tr("civ_" + c)
 	var dim := _dim_carta()
-	var larghezza: float = C["mano"].size() * (dim.x + 10) + merav.size() * (dim.y * 1.4 + 10) + C["invest"].size() * (dim.x * 0.8 + 10) + (20 if C["invest"].size() > 0 else 0)
+	var larghezza: float = C["mano"].size() * (dim.x + 10) + (dim.y * 1.4 + 10 if merav.size() > 0 else 0.0) + C["invest"].size() * (dim.x * 0.8 + 10) + (20 if C["invest"].size() > 0 else 0)
 	var disponibile: float = max(400.0, mano_scorri.size.x - 30.0) * 0.97
 	if larghezza > disponibile:
 		dim *= max(0.5, disponibile / larghezza)
 	for id in C["mano"]:
 		var k := CartaUI.new(int(id))
 		k.custom_minimum_size = dim
+		k.size_flags_vertical = SIZE_SHRINK_CENTER
 		k.attiva = attive.has(int(id))
 		k.spenta = not attive.is_empty() and not k.attiva
 		if k.attiva and azione.is_valid():
 			k.premuta.connect(func(_x): azione.call(int(id)))
 		k.ingrandisci.connect(func(x): _ingrandisci(x.id, false))
 		mano_box.add_child(k)
-	for w in merav:
-		var k := CartaUI.new(int(w), true)
-		var dm := Vector2(dim.y * 1.4, dim.y) if k.orizzontale() else dim
-		k.custom_minimum_size = dm
+	if not merav.is_empty():
+		# una sola tessera (il dorso delle Meraviglie): toccandola si scelgono le Meraviglie costruibili
+		var k := CartaUI.new(0, true, true)
+		k.custom_minimum_size = Vector2(dim.y * 1.4, dim.y)
+		k.size_flags_vertical = SIZE_SHRINK_CENTER
 		k.attiva = true
-		k.premuta.connect(func(_x): azione_m.call(int(w)))
-		k.ingrandisci.connect(func(x): _ingrandisci(x.id, true))
+		k.tooltip_text = tr("tav_costruisci_merav") % merav.size()
+		k.premuta.connect(func(_x): _scegli_meraviglia(merav, azione_m))
+		var et := Tema.etichetta(tr("tav_costruisci_merav") % merav.size(), int(max(14.0, dim.y * 0.09)), Color.WHITE, true)
+		et.add_theme_constant_override("outline_size", 8)
+		et.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		et.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		et.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		et.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		et.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		et.mouse_filter = MOUSE_FILTER_IGNORE
+		k.add_child(et)
 		mano_box.add_child(k)
 	if not C["invest"].is_empty():
 		var sep := VSeparator.new()
@@ -944,6 +999,7 @@ func _mano(c: String, attive: Array = [], azione: Callable = Callable(), merav: 
 		for id in C["invest"]:
 			var k := CartaUI.new(int(id))
 			k.custom_minimum_size = dim * 0.8
+			k.size_flags_vertical = SIZE_SHRINK_CENTER
 			k.set_meta("dischi", int(C["invest"][id]))
 			k.tooltip_text = tr("tav_investita") % int(C["invest"][id])
 			k.ingrandisci.connect(func(x): _ingrandisci(x.id, false))
@@ -954,15 +1010,33 @@ func _mano(c: String, attive: Array = [], azione: Callable = Callable(), merav: 
 			badge.position = Vector2(8, 4)
 			k.add_child(badge)
 
+## Finestra delle Meraviglie costruibili: toccare una carta la costruisce
+func _scegli_meraviglia(merav: Array, azione_m: Callable) -> void:
+	var v := _finestra(tr("tav_scegli_merav"), 1500)
+	var h := HFlowContainer.new()
+	h.add_theme_constant_override("h_separation", 14)
+	h.add_theme_constant_override("v_separation", 14)
+	v.add_child(h)
+	for w in merav:
+		var k := CartaUI.new(int(w), true)
+		k.custom_minimum_size = Vector2(340, 243)
+		k.attiva = true
+		k.premuta.connect(func(_x):
+			chiudi_finestre()
+			azione_m.call(int(w)))
+		k.ingrandisci.connect(func(x): _ingrandisci(x.id, true))
+		h.add_child(k)
+
 ## Carte da scegliere che non sono in mano (pescate, di un avversario...)
 func _mano_scelta(ids: Array, azione: Callable) -> void:
-	for x in mano_box.get_children():
-		x.queue_free()
+	_ultima_mano = [ids, azione]
+	_svuota_mano()
 	mano_titolo.text = tr("tav_scegli_carta")
 	var dim := _dim_carta()
 	for id in ids:
 		var k := CartaUI.new(int(id))
 		k.custom_minimum_size = dim
+		k.size_flags_vertical = SIZE_SHRINK_CENTER
 		k.attiva = true
 		k.premuta.connect(func(_x): azione.call(int(id)))
 		k.ingrandisci.connect(func(x): _ingrandisci(x.id, false))
@@ -1156,6 +1230,7 @@ func _fine_partita() -> void:
 func avvia_replay() -> void:
 	chiudi_finestre()
 	replay_storia = m.st["storia"].duplicate()
+	m.libera()
 	m = Motore.new()
 	m.nuova_partita(m_cfg_replay())
 	modalita = "replay"
@@ -1426,3 +1501,8 @@ func _stato_ospite(j: String) -> void:
 		_svuota_prompt()
 		return
 	_decisione()
+
+
+func _exit_tree() -> void:
+	if m:
+		m.libera()

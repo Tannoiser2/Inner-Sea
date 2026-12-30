@@ -55,6 +55,7 @@ static func partita(cfg: Dictionary, controlla := true, limite_decisioni := 6000
 	ris["posti"] = {}
 	for c in m.st["civ"]:
 		ris["posti"][c] = m.st["civ"][c]["posto"]
+	m.libera()
 	return ris
 
 static func _posto_di(m: Motore, chi: String) -> int:

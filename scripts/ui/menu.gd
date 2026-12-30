@@ -17,7 +17,7 @@ func _ready() -> void:
 	add_child(h)
 	var sinistra := PanelContainer.new()
 	sinistra.add_theme_stylebox_override("panel", Tema.scatola(Color(0.06, 0.11, 0.16, 0.86), Tema.BRONZO, 0, 0, 0, 40))
-	sinistra.custom_minimum_size.x = 620
+	sinistra.custom_minimum_size.x = 620 if get_viewport_rect().size.x >= 1300 else get_viewport_rect().size.x
 	h.add_child(sinistra)
 	colonna = VBoxContainer.new()
 	colonna.alignment = BoxContainer.ALIGNMENT_CENTER

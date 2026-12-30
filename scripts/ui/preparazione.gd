@@ -43,13 +43,14 @@ func _ready() -> void:
 	var guida := Tema.pulsante(tr("menu_regolamento"), 20)
 	guida.pressed.connect(func(): regia.mostra_regolamento("preparazione"))
 	testa.add_child(guida)
-	var corpo := HBoxContainer.new()
+	var corpo := BoxContainer.new()
+	corpo.vertical = get_viewport_rect().size.x < 1300
 	corpo.size_flags_vertical = SIZE_EXPAND_FILL
 	corpo.add_theme_constant_override("separation", 20)
 	v.add_child(corpo)
 	# --- scenari
 	var ps := _carta_pergamena()
-	ps.custom_minimum_size.x = 560
+	ps.custom_minimum_size.x = 0 if corpo.vertical else (440 if get_viewport_rect().size.x < 1700 else 560)
 	corpo.add_child(ps)
 	var vs := VBoxContainer.new()
 	vs.add_theme_constant_override("separation", 6)
@@ -71,7 +72,7 @@ func _ready() -> void:
 	vd.add_child(titolo_scen)
 	descrizione = Tema.etichetta("", 19, Tema.INCHIOSTRO)
 	descrizione.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	descrizione.custom_minimum_size.x = 600
+	descrizione.custom_minimum_size.x = 400
 	vd.add_child(descrizione)
 	vd.add_child(HSeparator.new())
 	vd.add_child(Tema.titolo(tr("prep_posti"), 26, Tema.INCHIOSTRO))
@@ -187,9 +188,13 @@ func _posti() -> void:
 		griglia.add_child(h)
 
 func _riga_posto(i: int) -> Control:
+	return _riga_posto_vera(i)
+
+func _riga_posto_vera(i: int) -> Control:
 	var p: Dictionary = posti[i]
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 10)
+	var h := HFlowContainer.new()
+	h.add_theme_constant_override("h_separation", 10)
+	h.add_theme_constant_override("v_separation", 6)
 	var colore := ColorRect.new()
 	colore.color = Dati.COLORE_RGB[p["colore"]]
 	colore.custom_minimum_size = Vector2(28, 40)

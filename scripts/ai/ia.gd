@@ -76,10 +76,12 @@ func _decidi_simulando(m: Motore, a: Dictionary):
 			_determinizza(s, c)
 			var err := s.rispondi(o)
 			if err != "":
+				s.libera()
 				tot = -INF
 				break
 			_prosegui(s, orizzonte, a)
 			tot += valuta(s, c)
+			s.libera()
 		var val := tot / prove + _bonus_personalita(m, a, o) + rng.randf() * 0.05
 		if val > bestv:
 			bestv = val

@@ -1,2 +1,86 @@
-# Regolamento {intro}
-In preparazione.
+# The game in brief {intro}
+You lead one of the great civilizations around the Mediterranean, the Romans' [i]Mare Internum[/i]: Rome, Carthage, Celt-Iberia, Gaul, Mauretania, Mycenae, Troy, Phoenicia, Minos or Egypt.
+[img res://assets/boards/mappa.webp 1000]
+The goal is to collect more [b]Victory Points (VP)[/b] than any other civilization, from Cities, Wonders, looting enemy Cities, wealth and sea domination.
+A game lasts up to four [b]Epochs[/b] (Bronze Age, Iron Age, Rise of Empires, Fall of Empires), each of two to four turns. Every turn has four phases: [b]Growth[/b], [b]Cards[/b], [b]Competition[/b] and [b]Reckoning[/b]; the last turn of each Epoch adds the [b]End of Epoch[/b] phase.
+This is the unofficial digital version for the Ludoteca Digitale. The original game is by Christopher Vorder Bruegge and Mark McLaughlin, published by GMT Games in 2019.
+
+# Important terms {termini}
+• [b]Faction[/b]: the Barbarians (black disks) and each civilization. All factions oppose each other.
+• [b]Camp[/b] = 1 disk, [b]Settlement[/b] = exactly 2 disks, [b]City[/b] = 3 or more disks of one civilization in a land area (golden crown on the digital map). Barbarians never have Cities.
+• [b]Occupy[/b]: at least one disk in the area. [b]Control[/b]: the only faction in the area.
+• [b]Contested[/b]: more than one faction and at least one with 2 or more disks. Never in deep seas.
+• [b]Dominate[/b]: Control a shallow sea and every adjacent land area.
+• [b]Supply[/b] and [b]Ready[/b]: disks off the map, and disks prepared for deployment.
+• [b]Talents[/b]: pay 1 to prevent the loss of a disk or to buy a card in the Draw Step; every 3 talents score 1 VP at the end of the Epoch, then the Treasury is emptied.
+• Fate card types: [b]N[/b] Negation, [b]C[/b] Competition, [b]I[/b] Investment, [b]E[/b] Event (played as soon as drawn or revealed), and Great Persons. The legend says what happens after play.
+[carta 8,74,90,62]
+
+# The map {mappa}
+Areas are land (brown) or sea (blue); adjacent areas share a border (the Nile is not a border). Each land area of an island (yellow border) is adjacent to every sea touching that border. The two dark seas (Central and Eastern Mediterranean) are deep: civilizations may enter them only from Epoch IV (Minos and Phoenicia always), with at most 1 disk. The ten light areas with a symbol are home areas. Some scenarios use only part of the map.
+
+# Setup {preparazione}
+The digital version sets up everything: choose the scenario and, for each seat, name, who plays (Human here, Phone/online, AI with level and personality, Empty), color and optionally civilization. Turn order starts random; seats choose civilizations in order. Basic scenarios use the fixed setups of the rulebook; Playbook situations use the free-form setup (12 disks: 2 in the home area, 2 in each adjacent land area, then 1 in each adjacent sea, then the rest nearby; never in or next to another home area). The deck: remove the seven Events, set aside 5 cards per civilization, shuffle the Events into the rest and put the set-aside cards on top. Everyone draws 5. Hand limit 6.
+
+# Stacking {impilamento}
+White disks never count. Growth and Card Phases: 4 per faction in land, 2 in shallow sea, 1 in deep sea. Competition: no limit except deep seas. Reckoning: 3 in land, 2 in shallow sea, 1 in deep sea (excess removed at its start).
+
+# Growth Phase {crescita}
+Each civilization in turn order performs all four steps.
+## 1. Retirement
+Remove any number of your non-City disks.
+## 2. Acquisition
+Move to Ready: 1 per Settlement, 1 per 2 shallow seas occupied, 1 per opposing civilization with a disk in or adjacent to a land or shallow sea area you occupy (commerce), plus abilities and Wonders. Minimum 3.
+## 3. Resettlement
+Take up to 1 disk from each of your Cities to Ready.
+## 4. Deployment
+Place Ready disks: into an area you Control or a Contested area you occupy; next to an area you Control; next to a Contested area you occupy if you have at least as many disks there as each opponent; in or next to your home area only if you have no disks on the map. New disks chain outward. Unused Ready disks return to supply.
+
+# Card Phase {carte}
+In turn order each civilization plays a Fate card, builds a Wonder (once per turn) or passes, until all have passed. A civilization that passed can still play Negations. Here the cards are the commands: tap a gold-bordered card to play it, hold to enlarge.
+• The card always beats the rules (Golden Rule).
+• Negation cancels a card entirely; a negated card is discarded. A Negation can be negated.
+• Investment cards stay face up with disks on them; discard them when empty.
+• Events are played immediately and replaced; several at once resolve from the highest number.
+• [b]Alternate loss[/b]: whenever one of your disks would be removed, you may lose 1 talent or discard 1 card instead (in turn order if several civilizations lose disks).
+• Competition cards cannot be played in this phase.
+
+# Wonders {meraviglie}
+Cost: 5 resources among disks removed from the map (at least 2), talents and cards (the Architect makes it 3, at least 1 disk). Put the disks shown on the card from your supply and the block in a land area you Control without another Wonder. A Wonder works only while you occupy its area; each use removes a disk from the card.
+[img res://assets/cards/wonder/004.webp 520]
+Great Lighthouse, Grand Gardens and Stairway to God help Growth; Great Library and Mausoleum help the Draw Step; the Grand Temple (5 own + 5 white disks) helps in Competition; the Great Pyramid gives a talent and a turn order swap at the Aeneas Step.
+
+# Competition Phase {competizione}
+Resolve every Contested area one at a time, from northeast to southwest. For each:
+1. In turn order, play Competition cards face down and announce abilities and Wonders.
+2. Reveal the cards; Negations may answer.
+3. Resolve Wonders, abilities, then cards, in turn order.
+4. Factions lose 1 disk at a time: first each faction with exactly 1 disk, then those with exactly 2, then 3 and so on; allied white disks go first. The round stops when every faction lost a disk, or all have 1 or 0, or only one faction remains.
+5. Repeat while Contested.
+6. Loot: in a land area, the civilization that Controls it after removing 3 or more disks of one opposing civilization gains 1 talent and 1 VP (once per competition). Loot talents reach the Treasury at the end of the phase.
+Surviving white disks are removed at the end of the phase.
+
+# Reckoning Phase {resa}
+1. [b]Sea domination[/b]: whoever Dominates a shallow sea removes all opposing disks from it.
+2. [b]Victory tally[/b]: 1 VP per City and per unburied Wonder sharing a land area with one of your disks; then Minos and Phoenicia abilities.
+3. [b]Turn order[/b]: most Cities first; ties chosen by the lowest VP, then random.
+4. [b]Aeneas step[/b]: once per game, not in the final Epoch, a civilization with at least 5 VP fewer than every other, or with no disks on the map, may restart: its map disks become Barbarians, it keeps or changes civilization, and places 16 disks (+2 per completed Epoch) starting from a land area that is not an active opponent's home. It keeps cards, talents and VP.
+5. [b]Sudden death[/b]: turn 1 nothing; turn 2 the Epoch ends if the top card's number contains a 2; turn 3 if it contains a 2 or a 3; turn 4 the Epoch ends.
+6. [b]Draw[/b]: 3 cards, +1 per 4 Cities, +1 per talent spent. Discard down to 6.
+
+# End of Epoch {fine_epoca}
+If it was not the final Epoch: discard hands; reshuffle discards and set-aside cards; resolve the Change of Epoch table with the top card; score 1 VP for most Cities, 1 VP for most areas with own built Wonders (no VP if tied), 1 VP per 3 Dominated shallow seas and 1 VP per 3 talents, then empty Treasuries; draw 5 cards; start the next Epoch. If it was the final Epoch, score the same points and the game ends.
+## Change of Epoch table
+1-6 Black Death · 7-12 Irrationalism · 13-19 Tsunami · 20-26 Traditionalists · 27-33 Wrath of God · 34-40 Urban decay · 41-47 Dynastic crisis · 48-54 Over-harvested forests · 55-61 Apocalyptic drought · 62-68 Temperate climate · 69-75 Currency debasement · 76-82 A sigh of relief · 83-89 The Gods smile · 90-97 Vibrant economies · 98-103 Barbarians at the gates.
+
+# Endgame {fine}
+Most VP wins. Ties: most areas with own built Wonders, then most Cities, most disks on the map, most areas occupied, otherwise a draw. Some historical scenarios end at once with a Conquered Homeland. After the game you can watch the continuous replay and download the LOG.
+
+# Civilizations {civilta}
+Each civilization has special abilities: tap a civilization at the top of the table or open the Encyclopedia to read them in full.
+
+# Scenarios {scenari}
+Basic rules for 2 to 6 civilizations with fixed setups; the Playbook sandbox situations with free-form setup; the historical situations (Punic Wars, Second Punic War, Caesar and Pompey, Antony and Cleopatra). The larger Playbook scenarios, the solitaire NPC rules and scenario crafting will come in the next stages.
+
+# Playing here {app}
+Drag to move the map, wheel or two fingers to zoom. Lit areas can be chosen, gold-bordered cards can be played. With several humans on one screen a curtain hides the hands between turns. With "Phone" seats the game opens a room with a QR code: each player plays from a phone while the map stays on the TV or tablet. AIs come in four levels and seven personalities, never see hidden cards, and can play alone while you watch. The game saves itself; at the end there is a replay and a LOG to download.
