@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#10202f">
+<title>Ancient Civilizations of the Inner Sea</title>
+<style>
+@font-face { font-family: 'Cinzel'; src: url('font/Cinzel-Bold.ttf'); }
+@font-face { font-family: 'Garamond'; src: url('font/EBGaramond-Medium.ttf'); }
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { color: #efe2c2; background: #10202f; overflow: hidden; touch-action: none; font-family: 'Garamond', serif; }
+#canvas { display: block; width: 100vw; height: 100vh; }
+#canvas:focus { outline: none; }
+#avvio { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  background: #10202f linear-gradient(rgba(16,32,47,.55), rgba(16,32,47,.85)), url('mappa_sfondo.webp') center / cover; z-index: 10; text-align: center; padding: 20px; }
+#avvio h1 { font-family: 'Cinzel', serif; color: #d6aa4f; font-size: clamp(30px, 6vw, 72px); line-height: 1.05; margin: 0; text-shadow: 0 3px 12px #000; }
+#avvio .sotto { font-size: 22px; color: #d9c597; }
+#avvio .box { background: rgba(239,226,194,.95); color: #2b1d12; border: 2px solid #9c6a35; border-radius: 10px; padding: 8px 22px; max-width: 680px; font-size: 18px; }
+#avvio a { color: #b4532f; font-weight: bold; }
+#stato { font-family: 'Cinzel', serif; font-size: 22px; min-height: 34px; color: #efe2c2; }
+#stato progress { width: 340px; height: 14px; max-width: 70vw; accent-color: #d6aa4f; }
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas">Il tuo browser non supporta i canvas.</canvas>
+<div id="avvio">
+  <h1>Ancient Civilizations<br>of the Inner Sea</h1>
+  <div class="sotto">Le civiltà del Mare Interno</div>
+  <div class="box">
+    Hai inquadrato un codice per giocare dal telefono? <a href="telefono.html">Apri la pagina del telefono</a>.<br>
+    Il televisore non apre il gioco? <a id="tv" href="telefono.html?tv=1">Usa lo schermo leggero</a>.
+  </div>
+  <div id="stato"></div>
+</div>
+<script src="js/vendor/qrcode.js"></script>
+<div id="versione" style="position:fixed;right:8px;bottom:6px;color:#d9c597;font-size:13px;z-index:11">versione __VERSIONE__</div>
+<script src="$GODOT_URL?v=__VERSIONE__"></script>
+<script type="module">
+import './js/ponte.js?v=__VERSIONE__';
+
+const GODOT_CONFIG = $GODOT_CONFIG;
+const VERSIONE = '__VERSIONE__';
+GODOT_CONFIG.mainPack = (GODOT_CONFIG.mainPack || 'index.pck') + '?v=' + VERSIONE;
+const engine = new Engine(GODOT_CONFIG);
+const stato = document.getElementById('stato');
+
+async function schermoAcceso() {
+  try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) { /* ok */ }
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState === 'visible') { try { await navigator.wakeLock.request('screen'); } catch (e) { /* ok */ } }
+  });
+}
+function haWebGL2() {
+  try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; }
+}
+
+let partito = false;
+async function parti() {
+  if (partito) return;
+  partito = true;
+  const missing = Engine.getMissingFeatures({ threads: false });
+  if (missing.length || !haWebGL2()) {
+    stato.innerHTML = 'Questo browser non riesce ad aprire il gioco completo (manca WebGL 2). Puoi usare lo <a href="telefono.html?tv=1" style="color:#d6aa4f">schermo leggero</a> per guardare la partita di un altro dispositivo.';
+    return;
+  }
+  stato.innerHTML = 'Carico il gioco... <progress id="pr"></progress>';
+  const pr = document.getElementById('pr');
+  try {
+    await engine.startGame({
+      onProgress(cur, tot) { if (cur > 0 && tot > 0) { pr.value = cur; pr.max = tot; } },
+    });
+    document.getElementById('avvio').remove();
+    document.getElementById('versione').remove();
+  } catch (e) {
+    console.error(e);
+    stato.textContent = 'Errore: ' + (e?.message || e);
+  }
+}
+const sblocca = () => { schermoAcceso(); };
+document.addEventListener('pointerdown', sblocca, { once: true, capture: true });
+document.addEventListener('keydown', sblocca, { once: true, capture: true });
+parti();
+</script>
+</body>
+</html>

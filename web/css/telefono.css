@@ -1,0 +1,57 @@
+@font-face { font-family: 'Cinzel'; src: url('../font/Cinzel-Bold.ttf'); font-weight: 700; }
+@font-face { font-family: 'Garamond'; src: url('../font/EBGaramond-Medium.ttf'); }
+@font-face { font-family: 'Garamond'; src: url('../font/EBGaramond-Bold.ttf'); font-weight: 700; }
+@font-face { font-family: 'Garamond'; src: url('../font/EBGaramond-Italic.ttf'); font-style: italic; }
+:root { --perg: #efe2c2; --perg2: #d9c597; --ink: #2b1d12; --bronzo: #9c6a35; --oro: #d6aa4f; --notte: #10202f; --terra: #b4532f; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; background: var(--notte); color: var(--perg); font-family: 'Garamond', serif; font-size: 18px; }
+body { min-height: 100vh; }
+#app { max-width: 900px; margin: 0 auto; padding: 10px 10px 40px; }
+h1, h2, h3, .cinzel { font-family: 'Cinzel', serif; font-weight: 700; margin: 0; }
+h1 { color: var(--oro); font-size: 26px; text-align: center; margin: 14px 0 6px; }
+h2 { color: var(--oro); font-size: 20px; margin: 14px 0 6px; }
+.box { background: var(--perg); color: var(--ink); border: 2px solid var(--bronzo); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+.box.decidi { border-color: var(--oro); box-shadow: 0 0 0 3px rgba(214, 170, 79, .35); }
+.box .titolo { font-family: 'Cinzel', serif; color: var(--terra); font-size: 17px; margin-bottom: 4px; }
+button, .btn { font-family: 'Cinzel', serif; font-weight: 700; font-size: 16px; color: var(--ink); background: linear-gradient(#f7ecd2, #e2cfa2);
+  border: 2px solid var(--bronzo); border-radius: 8px; padding: 10px 14px; margin: 4px 4px 4px 0; min-height: 46px; cursor: pointer; }
+button.oro { background: linear-gradient(#ecc768, #c99a3f); }
+button:disabled { opacity: .45; }
+button.scelto { background: linear-gradient(#ecc768, #c99a3f); box-shadow: inset 0 0 0 2px var(--ink); }
+input { font-family: 'Garamond', serif; font-size: 22px; padding: 10px; border-radius: 8px; border: 2px solid var(--bronzo); width: 100%; background: #fffaf0; color: var(--ink); }
+.testa { display: flex; align-items: center; gap: 10px; background: #1b2b39; border: 2px solid var(--bronzo); border-radius: 10px; padding: 6px 10px; position: sticky; top: 0; z-index: 5; }
+.testa img { width: 48px; height: 48px; }
+.testa .nome { font-family: 'Cinzel', serif; font-size: 19px; }
+.testa .info { font-size: 15px; color: var(--perg2); }
+.civs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.civ { display: flex; align-items: center; gap: 6px; background: #1b2b39; border: 2px solid #44566a; border-radius: 8px; padding: 3px 8px 3px 4px; font-size: 14px; }
+.civ img { width: 28px; height: 28px; }
+.civ.agisce { border-color: var(--oro); }
+.mappa { position: relative; width: 100%; aspect-ratio: 4400 / 1700; border-radius: 8px; overflow: hidden; border: 2px solid var(--bronzo); touch-action: none; background: #0b1622; }
+.mappa canvas { width: 100%; height: 100%; display: block; }
+.mano { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.carta { position: relative; aspect-ratio: 5 / 7; border-radius: 7px; overflow: hidden; background: #000 center / cover; container-type: inline-size; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+.carta.oriz { aspect-ratio: 7 / 5; }
+.carta.attiva { outline: 4px solid var(--oro); }
+.carta.scelta { outline: 4px solid var(--terra); transform: translateY(-4px); }
+.carta.spenta { filter: grayscale(.7) brightness(.7); }
+.carta .t { position: absolute; left: 5%; right: 5%; top: 1.5%; height: 13%; display: flex; align-items: center; justify-content: center; text-align: center;
+  font-family: 'Cinzel', serif; font-weight: 700; color: #2a1c10; font-size: 7.5cqw; line-height: 1.05; }
+.carta .gp { position: absolute; left: 8%; right: 8%; top: 13.5%; text-align: center; font-family: 'Cinzel', serif; color: #2a1c10; font-size: 5cqw; }
+.carta .c { position: absolute; left: 7%; right: 7%; bottom: 10%; display: flex; align-items: center; justify-content: center; text-align: center; color: #2a1c10; font-size: 6.1cqw; line-height: 1.12; overflow: hidden; flex-direction: column; }
+.carta .l { position: absolute; left: 17%; right: 5%; bottom: 3%; height: 7%; display: flex; align-items: center; justify-content: center; font-style: italic; color: #2a1c10; font-size: 4.8cqw; }
+.carta .inv { position: absolute; top: 4%; left: 4%; background: var(--terra); color: #fff; border-radius: 50%; width: 22%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-family: 'Cinzel'; font-size: 11cqw; }
+.carta.merav .t { left: 3%; right: 34%; height: 15%; font-size: 6cqw; top: 2%; }
+.carta.merav .c { left: 4%; right: 34%; top: 30%; bottom: 6%; font-size: 4.2cqw; color: #2a1c10; }
+.reg { font-size: 15px; color: var(--perg2); }
+.reg div { padding: 2px 0; border-bottom: 1px solid #22313f; }
+.riga { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.stepper { display: inline-flex; align-items: center; gap: 6px; }
+.stepper b { min-width: 30px; text-align: center; font-size: 22px; }
+.nota { font-size: 14px; color: var(--perg2); }
+.errore { color: #ffb3a8; }
+.grande { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: flex; align-items: center; justify-content: center; z-index: 20; }
+.grande .carta { width: min(88vw, 62vh); }
+.grande .carta.oriz, .grande .carta.merav { width: min(94vw, 120vh); }
+.tv .mappa { aspect-ratio: auto; height: 78vh; }
+.tv #app { max-width: none; }

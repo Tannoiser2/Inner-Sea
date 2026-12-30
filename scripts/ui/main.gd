@@ -22,7 +22,14 @@ func _ready() -> void:
 		impostazioni["lingua"] = par["lingua"]
 	TranslationServer.set_locale(impostazioni["lingua"])
 	Audio.avvia(self, impostazioni)
-	if OS.get_cmdline_user_args().has("--senza-avvio"):
+	if par.get("prova", "") == "telefono":
+		# prova della stanza: un posto al telefono e due IA (usata dai test automatici con ?rete=locale)
+		impostazioni["velocita"] = 2
+		avvia_partita({"scenario": "base_3", "seme": 5, "giocatori": [
+			{"nome": "Tel", "tipo": "telefono", "colore": "rosso", "livello": "normale", "personalita": "bilanciata"},
+			{"nome": "IA 1", "tipo": "ia", "colore": "verde", "livello": "facile", "personalita": "bilanciata"},
+			{"nome": "IA 2", "tipo": "ia", "colore": "blu", "livello": "facile", "personalita": "bilanciata"}]})
+	elif OS.get_cmdline_user_args().has("--senza-avvio"):
 		mostra_menu()
 	else:
 		mostra(Avvio.new(self))

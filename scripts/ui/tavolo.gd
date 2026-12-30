@@ -285,7 +285,7 @@ func _process(d: float) -> void:
 			fine_mostrata = true
 			_fine_partita()
 		return
-	if not m.in_attesa() or pausa or sipario.visible or overlay.get_child_count() > 0:
+	if not m.in_attesa() or pausa or sipario.visible:
 		return
 	var a: Dictionary = m.st["attesa"]
 	var posto := posto_di(a["chi"])
@@ -529,8 +529,12 @@ func _decisione() -> void:
 		vista_civ = civ if civ != "" else civ_del_posto(posto)
 	elif umani.size() == 1 and modalita != "ospite":
 		vista_civ = civ_del_posto(umani[0])
-	elif umani.is_empty() and modalita != "ospite":
+	elif umani.is_empty() and modalita != "ospite" and not _servono_telefoni():
+		# partita di sole IA: lo spettatore vede la mano di chi sta decidendo
 		vista_civ = civ if civ != "" else vista_civ
+	elif umani.is_empty() and modalita != "ospite":
+		# ci sono giocatori ai telefoni: lo schermo comune non mostra nessuna mano
+		vista_civ = ""
 	if modalita == "ospite":
 		vista_civ = civ_del_posto(mio_posto)
 	if int(a["id"]) == id_mostrato and locale:
@@ -1259,7 +1263,24 @@ func _assegna_posto(uid: String, nome: String) -> void:
 		posti_uid[scelto] = uid
 		id_mostrato = -1
 		_aggiorna_tutto()
+		# il pannello dei telefoni si aggiorna, e si chiude da solo quando tutti i posti sono collegati
+		var aperto := false
+		for c in overlay.get_children():
+			if c.has_meta("telefoni"):
+				aperto = true
+		if aperto:
+			chiudi_finestre()
+			if _telefoni_mancanti() > 0:
+				_pannello_telefoni()
 	_pubblica(true)
+
+func _telefoni_mancanti() -> int:
+	var k := 0
+	var g: Array = cfg["giocatori"]
+	for i in g.size():
+		if g[i].get("tipo", "") == "telefono" and not posti_uid.has(i):
+			k += 1
+	return k
 
 func _azione_remota(uid: String, k, p) -> void:
 	if k != "r" or m == null or not m.in_attesa():
@@ -1338,6 +1359,7 @@ func _pannello_telefoni() -> void:
 		_apri_stanza()
 		return
 	var v := _finestra(tr("tav_telefoni"), 1100)
+	overlay.get_child(overlay.get_child_count() - 1).set_meta("telefoni", true)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 30)
 	v.add_child(h)
@@ -1348,7 +1370,7 @@ func _pannello_telefoni() -> void:
 	var col := VBoxContainer.new()
 	h.add_child(col)
 	col.add_child(Tema.titolo(tr("tel_codice") % regia.rete.codice, 40, Tema.TERRACOTTA))
-	var l := Tema.etichetta(tr("tel_spiega") % regia.rete.url, 19, Tema.INCHIOSTRO)
+	var l := Tema.etichetta(tr("tel_spiega") % regia.rete.url + "\n" + tr("tel_tv") % regia.rete.url.replace("telefono.html?", "telefono.html?tv=1&"), 19, Tema.INCHIOSTRO)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = 620
 	col.add_child(l)

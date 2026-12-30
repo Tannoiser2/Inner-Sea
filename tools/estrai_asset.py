@@ -24,7 +24,7 @@ img('0EF9BB975464').convert('RGB').rotate(-90, expand=True).save(out('cards', 'd
 # Tabellone: versione da tavolo (4400 px) e versione dettagliata per lo zoom (8800 px)
 m = img('3BB6BA075BD4').convert('RGB')
 m.resize((4400, 1700), Image.LANCZOS).save(out('boards', 'mappa.webp'), quality=86)
-m.save(out('boards', 'mappa_hd.webp'), quality=82)
+m.save(os.path.join(prog, 'sorgenti', 'mappa_hd.webp'), quality=82)
 civ = ['cartagine', 'celtiberia', 'egitto', 'gallia', 'mauretania', 'minosse', 'micene', 'fenicia', 'roma', 'troia']
 fr = ['28AF0708CA', '595EEB16B5', '98C57858F8', '20A42B2280', '5625F51872', '506F7E4BB0', '445B5CA2CF', '550B01862A', '1202C49128', '0365799091']
 for c, f in zip(civ, fr):

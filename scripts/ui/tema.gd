@@ -24,8 +24,8 @@ static var corsivo: FontFile
 static var scala := 1.0
 
 static func font(nome: String) -> FontFile:
-	var f := FontFile.new()
-	f.load_dynamic_font("res://assets/fonts/" + nome)
+	# il carattere importato da Godot (il file .ttf grezzo non finisce nel pacchetto esportato)
+	var f: FontFile = load("res://assets/fonts/" + nome)
 	f.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
 	f.hinting = TextServer.HINTING_LIGHT
 	f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_AUTO
@@ -94,6 +94,8 @@ static func tema() -> Theme:
 	t.set_stylebox("normal", "LineEdit", scatola(Color("fbf3dd"), BRONZO, 2, 5, 0, 10))
 	t.set_stylebox("focus", "LineEdit", scatola(Color("fffaf0"), ORO, 3, 5, 0, 10))
 	t.set_color("font_color", "LineEdit", INCHIOSTRO)
+	t.set_color("font_placeholder_color", "LineEdit", Color(INCHIOSTRO, 0.55))
+	t.set_color("caret_color", "LineEdit", INCHIOSTRO)
 	t.set_font_size("font_size", "LineEdit", 24)
 	# menu a tendina e opzioni
 	t.set_font("font", "OptionButton", testo_bold)

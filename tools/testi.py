@@ -115,6 +115,7 @@ T = {
 'sipario_pronto': ('Sono pronto', "I'm ready", ''),
 'tel_codice': ('Stanza %s', 'Room %s', ''),
 'tel_spiega': ('Inquadra il QR code con il telefono, oppure apri %s. Chi ha il gioco completo su un altro computer sceglie «Entra in una stanza» e scrive il codice.', 'Scan the QR code with your phone, or open %s. Anyone with the full game on another computer chooses "Join a room" and types the code.', ''),
+'tel_tv': ('Schermo leggero per i televisori che non aprono il gioco: %s', 'Light screen for TVs that cannot open the game: %s', ''),
 'tel_collegato': ('collegato', 'connected', ''), 'tel_in_attesa': ('in attesa', 'waiting', ''),
 'tel_avviso_mani': ('Nota: la stanza usa la regola comune della ludoteca; le mani sono protette dall\'interfaccia ma non dal database.', 'Note: the room uses the library\'s common rule; hands are hidden by the interface but not by the database.', ''),
 'tel_solo_web': ('Telefoni e stanze online funzionano nella versione per browser del gioco.', 'Phones and online rooms work in the browser version of the game.', ''),

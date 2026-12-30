@@ -2,7 +2,7 @@
 """Ritaglia dal tabellone ad alta risoluzione gli emblemi rotondi delle dieci civiltà (assets/civs/emblema_<civ>.png)."""
 import cv2, numpy as np, os
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-m = cv2.copyMakeBorder(cv2.imread(R + '/assets/boards/mappa_hd.webp'), 200, 200, 200, 200, cv2.BORDER_REPLICATE)
+m = cv2.copyMakeBorder(cv2.imread(R + '/sorgenti/mappa_hd.webp'), 200, 200, 200, 200, cv2.BORDER_REPLICATE)
 POS = {'gallia': (1035, 55), 'roma': (1740, 260), 'troia': (3135, 65), 'micene': (2720, 450), 'minosse': (3105, 710),
        'fenicia': (4055, 370), 'egitto': (3990, 1230), 'cartagine': (1655, 1115), 'mauretania': (715, 1445), 'celtiberia': (345, 745)}
 for c, (x, y) in POS.items():
