@@ -14,7 +14,7 @@ var seme_campo: LineEdit
 var avvia_btn: Button
 var avviso: Label
 const FILE := "user://ultima_preparazione.json"
-const TIPI := ["umano", "telefono", "ia", "nessuno"]
+const TIPI := ["umano", "telefono", "ia", "bot", "nessuno"]
 const LIVELLI := ["facile", "normale", "difficile", "esperto"]
 
 func _init(r) -> void:
@@ -143,6 +143,13 @@ func _scegli(id: String) -> void:
 	var n: int = clamp(posti.size(), g[0], g[1])
 	if posti.size() != n:
 		_ridimensiona(n)
+	# scenari con i posti stabiliti (solitario): civiltà, nome e tipo proposti dallo scenario
+	if sc.has("posti"):
+		for i in min(posti.size(), sc["posti"].size()):
+			var d: Array = sc["posti"][i]
+			posti[i]["civ"] = d[0]
+			posti[i]["tipo"] = d[1]
+			posti[i]["nome"] = tr(d[2])
 	_posti()
 
 func _ridimensiona(n: int) -> void:

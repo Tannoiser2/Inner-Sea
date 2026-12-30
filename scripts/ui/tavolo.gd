@@ -88,6 +88,7 @@ func _ready() -> void:
 		posti_uid = salvata.get("posti_uid", {})
 	else:
 		m.nuova_partita(cfg)
+	Testi.nomi = m.st["scenario"].get("nomi", {})
 	if salvata.get("tutorial", false):
 		tutorial = Tutorial.new(self)
 		add_child(tutorial)
@@ -95,6 +96,8 @@ func _ready() -> void:
 		var g: Dictionary = cfg["giocatori"][i]
 		if g.get("tipo", "") == "ia":
 			ias[i] = IA.new(g.get("livello", "normale"), g.get("personalita", "bilanciata"), int(cfg.get("seme", 0)) * 31 + i)
+		elif g.get("tipo", "") == "bot":
+			ias[i] = Npc.new(int(cfg.get("seme", 0)) * 31 + i)
 	if _servono_telefoni():
 		_apri_stanza()
 	regia.rete.evento.connect(_evento_rete)
@@ -349,6 +352,8 @@ func tipo_posto(p: int) -> String:
 	if p < 0 or p >= g.size():
 		return "ia"
 	var t: String = g[p].get("tipo", "umano")
+	if t == "bot":
+		return "ia"
 	if t == "telefono" and not posti_uid.has(p) and modalita != "ospite":
 		return "telefono"
 	return t
@@ -485,7 +490,7 @@ func _barra_civ() -> void:
 		v.add_theme_constant_override("separation", -4)
 		v.mouse_filter = MOUSE_FILTER_IGNORE
 		h.add_child(v)
-		var nome := Tema.etichetta(tr("civ_" + c), 18, col.lightened(0.35), true)
+		var nome := Tema.etichetta(Testi.civ(c), 18, col.lightened(0.35), true)
 		nome.mouse_filter = MOUSE_FILTER_IGNORE
 		v.add_child(nome)
 		var r1 := Tema.etichetta("%d %s · %d %s" % [C["pv"], tr("pv"), C["tesoro"], tr("tal_breve")], 16, Tema.PERGAMENA)
@@ -499,7 +504,7 @@ func _barra_civ() -> void:
 
 func _descrivi_civ(c: String) -> String:
 	var C: Dictionary = m.st["civ"][c]
-	return "%s (%s)\n%s: %d · %s: %d\n%s: %d · %s: %d" % [tr("civ_" + c), nome_posto(int(C["posto"])), tr("riserva"), C["riserva"], tr("pronti"), C["pronti"],
+	return "%s (%s)\n%s: %d · %s: %d\n%s: %d · %s: %d" % [Testi.civ(c), nome_posto(int(C["posto"])), tr("riserva"), C["riserva"], tr("pronti"), C["pronti"],
 		tr("talenti"), C["tesoro"], tr("bottino"), C.get("bottino", 0)]
 
 func _registro() -> void:
@@ -548,7 +553,8 @@ func _decisione() -> void:
 	# di chi si vede la mano
 	var umani := _umani_locali()
 	if locale:
-		if umani.size() > 1 and modalita != "ospite" and umano_visibile != str(posto) and int(a["id"]) != id_mostrato:
+		var solitario: bool = m.st["scenario"].get("gruppo", "") == "solitario"
+		if umani.size() > 1 and not solitario and modalita != "ospite" and umano_visibile != str(posto) and int(a["id"]) != id_mostrato:
 			_abbassa_sipario(posto)
 			return
 		vista_civ = civ if civ != "" else civ_del_posto(posto)
@@ -566,7 +572,7 @@ func _decisione() -> void:
 		return
 	id_mostrato = int(a["id"])
 	_svuota_prompt()
-	var chi_nome := tr("civ_" + civ) if civ != "" else nome_posto(posto)
+	var chi_nome := Testi.civ(civ) if civ != "" else nome_posto(posto)
 	prompt_titolo.text = chi_nome + ("" if civ == "" else " · " + nome_posto(posto))
 	prompt_testo.text = Testi.frase(a["msg"], a["arg"])
 	nota_attesa.visible = false
@@ -959,7 +965,7 @@ func _mano(c: String, attive: Array = [], azione: Callable = Callable(), merav: 
 		mano_titolo.text = ""
 		return
 	var C: Dictionary = m.st["civ"][c]
-	mano_titolo.text = tr("tav_mano_di") % tr("civ_" + c)
+	mano_titolo.text = tr("tav_mano_di") % Testi.civ(c)
 	var dim := _dim_carta()
 	var larghezza: float = C["mano"].size() * (dim.x + 10) + (dim.y * 1.4 + 10 if merav.size() > 0 else 0.0) + C["invest"].size() * (dim.x * 0.8 + 10) + (20 if C["invest"].size() > 0 else 0)
 	var disponibile: float = max(400.0, mano_scorri.size.x - 30.0) * 0.97
@@ -1119,14 +1125,14 @@ func _mostra_meraviglie() -> void:
 		col.add_child(k)
 		var stato := tr("merav_" + str(M["stato"]))
 		if M["civ"] != "":
-			stato += "\n" + tr("civ_" + M["civ"]) + ((" · " + Dati.nome_area(M["area"])) if M["area"] != "" else "")
+			stato += "\n" + Testi.civ(M["civ"]) + ((" · " + Dati.nome_area(M["area"])) if M["area"] != "" else "")
 		var l := Tema.etichetta(stato, 17, Tema.INCHIOSTRO)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size.x = 200
 		col.add_child(l)
 
 func _mostra_civ(c: String) -> void:
-	var v := _finestra(tr("civ_" + c) + " · " + nome_posto(int(m.st["civ"][c]["posto"])), 1300)
+	var v := _finestra(Testi.civ(c) + " · " + nome_posto(int(m.st["civ"][c]["posto"])), 1300)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 20)
 	v.add_child(h)
@@ -1485,6 +1491,7 @@ func _stato_ospite(j: String) -> void:
 		m = Motore.new()
 	m.st = s
 	cfg = s["cfg"]
+	Testi.nomi = s.get("scenario", {}).get("nomi", {})
 	var vista: Dictionary = d.get("vista", {})
 	mio_posto = -1
 	var pu: Dictionary = vista.get("posti_uid", {})

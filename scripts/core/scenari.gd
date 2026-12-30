@@ -57,7 +57,68 @@ const ELENCO := {
 	"antonio_cleopatra": {"titolo": "scen_antonio_cleopatra", "giocatori": [2, 2], "civ": ["roma", "egitto"], "linea": "",
 		"schieramento": "libero", "gruppo": "storico", "epoca_inizio": 3, "epoca_fine": 4, "doppi_dischi": true, "dischi_iniziali": 20,
 		"senza_morte_improvvisa": true, "senza_carte": [62], "patria_conquistata": {"aree": ["rome", "egypt"], "da_epoca": 4}},
+	# ---- scenari del solitario (Playbook): La caduta di Roma II, tre versioni
+	"caduta_roma_2_i": {"titolo": "scen_caduta_roma_2_i", "giocatori": [4, 4], "civ": ["gallia", "roma", "micene", "troia"],
+		"linea": "", "schieramento": "caduta_roma", "gruppo": "solitario", "regole": "caduta_roma", "ordine_fisso": true,
+		"posti": [["gallia", "bot", "nome_visigoti"], ["roma", "umano", "nome_occidente"], ["micene", "bot", "nome_persiani"], ["troia", "umano", "nome_oriente"]],
+		"epoca_inizio": 4, "epoca_fine": 4, "fine_turno": 4, "senza_morte_improvvisa": true, "senza_carte": [62], "senza_merav": true,
+		"senza_enea": true, "senza_mari": true, "carte_sopra": 10, "mano_iniziale_civ": {"roma": 2, "troia": 2, "gallia": 3, "micene": 3},
+		"crescita_minima": {"gallia": 10, "micene": 10}, "invasori": ["gallia", "micene"], "senza_casa": ["gallia", "micene"],
+		"squadre": [["roma", "troia"], ["gallia", "micene"]],
+		"nomi": {"gallia": "nome_visigoti", "roma": "nome_occidente", "micene": "nome_persiani", "troia": "nome_oriente"},
+		"oro": {"rome": ["roma", 2], "gades": ["roma", 1], "carthage": ["roma", 1], "troy": ["troia", 2], "mycenae": ["troia", 1],
+			"nile_delta": ["troia", 1], "al_mina": ["troia", 1], "tyre": ["troia", 1]}},
+	"caduta_roma_2_ii": {"titolo": "scen_caduta_roma_2_ii", "giocatori": [2, 2], "civ": ["gallia", "roma"],
+		"linea": "ovest_l1", "viva": "rome", "schieramento": "caduta_roma", "gruppo": "solitario", "regole": "caduta_roma", "ordine_fisso": true,
+		"posti": [["gallia", "bot", "nome_visigoti"], ["roma", "umano", "nome_occidente"]],
+		"epoca_inizio": 4, "epoca_fine": 4, "fine_turno": 4, "senza_morte_improvvisa": true, "senza_carte": [62], "senza_merav": true,
+		"senza_enea": true, "senza_mari": true, "carte_sopra": 5, "mano_iniziale_civ": {"roma": 2, "gallia": 3},
+		"crescita_minima": {"gallia": 10}, "invasori": ["gallia"], "senza_casa": ["gallia"],
+		"nomi": {"gallia": "nome_visigoti", "roma": "nome_occidente"},
+		"oro": {"rome": ["roma", 2], "gades": ["roma", 1], "carthage": ["roma", 1]}},
+	"caduta_roma_2_iii": {"titolo": "scen_caduta_roma_2_iii", "giocatori": [2, 2], "civ": ["micene", "troia"],
+		"linea": "est_l3", "viva": "egypt", "schieramento": "caduta_roma", "gruppo": "solitario", "regole": "caduta_roma", "ordine_fisso": true,
+		"posti": [["micene", "bot", "nome_persiani"], ["troia", "umano", "nome_oriente"]],
+		"epoca_inizio": 4, "epoca_fine": 4, "fine_turno": 4, "senza_morte_improvvisa": true, "senza_carte": [62], "senza_merav": true,
+		"senza_enea": true, "senza_mari": true, "carte_sopra": 5, "mano_iniziale_civ": {"troia": 2, "micene": 3},
+		"crescita_minima": {"micene": 10}, "invasori": ["micene"], "senza_casa": ["micene"],
+		"nomi": {"micene": "nome_persiani", "troia": "nome_oriente"},
+		"oro": {"troy": ["troia", 2], "mycenae": ["troia", 1], "nile_delta": ["troia", 1], "al_mina": ["troia", 1], "tyre": ["troia", 1]}},
 }
+
+## La caduta di Roma II: dischi iniziali dei due Imperi (Accampamento in ogni terra oltre la linea, poi
+## Insediamenti e Città indicati dal Playbook)
+const CADUTA_OVEST := ["apulia", "aquitania", "atlas", "baetica", "baleares", "brutium", "carthage", "celt_iberia", "corsica", "edetani",
+	"etruria", "gades", "gaul", "idubeda", "liguria", "massilia", "mauretania", "melite", "nora", "noricum", "novo_carthago", "numidia",
+	"rome", "saguntum", "saldae", "samnium", "sardinia", "sicily", "syracuse", "tarentum", "tarraco", "tarraconensis", "thapsus",
+	"tingitana", "tripolitania", "umbria"]
+const CADUTA_EST := ["al_mina", "canaan", "carchemish", "cilicia", "citium", "cyrenaica", "egypt", "hamath", "ionia", "kush", "kydonia",
+	"laconia", "libya", "lydia", "marmarica", "minos", "mycenae", "nile_delta", "palmyra", "petra", "phoenicia", "phrygia", "salamis",
+	"sinai", "tarsus", "thessaly", "troy", "tyre"]
+
+static func schieramento_caduta(c: String) -> Dictionary:
+	var r := {}
+	if c == "roma":
+		for a in CADUTA_OVEST:
+			r[a] = 1
+		r["dalmatia"] = 2
+		r["leptis"] = 1
+		for a in ["aquitania", "gaul", "liguria", "umbria"]:
+			r[a] = 2
+		for a in ["rome", "gades", "carthage"]:
+			r[a] = 3
+	elif c == "troia":
+		for a in CADUTA_EST:
+			r[a] = 1
+		r["macedon"] = 2
+		r["illyria"] = 1
+		r["sirt"] = 1
+		r["trojan_sea"] = 1
+		for a in ["thessaly", "carchemish", "hamath", "palmyra", "canaan", "petra"]:
+			r[a] = 2
+		for a in ["troy", "mycenae", "nile_delta", "al_mina", "tyre"]:
+			r[a] = 3
+	return r
 
 static func scenario(id: String) -> Dictionary:
 	return ELENCO.get(id, ELENCO["base_4"])
@@ -100,6 +161,8 @@ static func civilta_disponibili(sc: Dictionary, prese: Array) -> Array:
 
 ## Schieramento iniziale di una civiltà: Dictionary area->dischi, oppure null per lo schieramento libero
 static func schieramento(sc: Dictionary, c: String, n_civ: int):
+	if sc.get("schieramento", "libero") == "caduta_roma":
+		return schieramento_caduta(c)
 	if sc.get("schieramento", "libero") != "base":
 		return null
 	if c == "cartagine" and n_civ == 3:

@@ -3167,7 +3167,10 @@ func abilita_comp(f: Dictionary) -> void:
 		"micene":
 			_ab_lista_bianchi(f, _contese_terra_occupate(c), 2)
 		"troia":
-			_ab_troia(f)
+			if m._regole("caduta_roma") and v.get("imperiale_troia", false):
+				_ab_roma(f)
+			else:
+				_ab_troia(f)
 		"roma":
 			_ab_roma(f)
 		"minosse":
@@ -3299,19 +3302,20 @@ func _ab_roma(f: Dictionary) -> void:
 	var v: Dictionary = f["v"]
 	var c: String = v["civ"]
 	var imperiale: bool = int(m.st["epoca"]) >= 4
+	var capitale := "troy" if c == "troia" else "rome"
 	match f["pc"]:
 		0:
 			if not imperiale:
-				m.metti_bianco("rome", c, 1)
+				m.metti_bianco(capitale, c, 1)
 				v["lista"] = []
-				for b in Dati.adiacenti("rome"):
+				for b in Dati.adiacenti(capitale):
 					if Dati.terra(b) and m.contesa(b):
 						v["lista"].append(b)
 				v["k"] = 0
 				f["pc"] = 1
 				return
 			var opz := []
-			for b in ["rome"] + Dati.adiacenti("rome"):
+			for b in [capitale] + Dati.adiacenti(capitale):
 				if Dati.terra(b) and not m.bloccata(b):
 					opz.append(b)
 			if opz.is_empty():
@@ -3567,7 +3571,7 @@ func passo_enea(f: Dictionary) -> void:
 			f["pc"] = 6
 
 func _enea_possibile(c: String) -> bool:
-	if m.st["civ"][c]["enea"]:
+	if m.st["civ"][c]["enea"] or m.st["scenario"].get("senza_enea", false):
 		return false
 	if int(m.st["epoca"]) >= int(m.st["scenario"].get("epoca_fine", 4)):
 		return false
@@ -3740,6 +3744,9 @@ func passo_pesca(f: Dictionary) -> void:
 			C["tesoro"] -= k
 			var base: int = int(m.st["scenario"].get("pesca_base", {}).get(c, 3))
 			var tot: int = max(0, base + m.n_citta(c) / 4 + k - int(C["pesca_meno"]))
+			# La caduta di Roma II: un invasore che non pescherebbe più delle 3 carte di base ne pesca una in più
+			if m.e_invasore(c) and base + m.n_citta(c) / 4 <= 3:
+				tot += 1
 			C["pesca_meno"] = 0
 			m.log_ev("log_pesca", [c, tot])
 			f["pc"] = 7

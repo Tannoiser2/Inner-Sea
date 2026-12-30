@@ -12,9 +12,14 @@ static func _carica() -> void:
 		var t = JSON.parse_string(FileAccess.get_file_as_string("res://data/localization/tipi.json"))
 		_tipi = t if t is Dictionary else {"_": ""}
 
+## Nomi propri dello scenario in corso (es. Visigoti per la Gallia nella Caduta di Roma)
+static var nomi := {}
+
 static func civ(c: String) -> String:
 	if c == "barb" or c == "":
 		return _t("civ_barb")
+	if nomi.has(c):
+		return _t(str(nomi[c]))
 	return _t("civ_" + c)
 
 static func valore(tipo: String, x) -> String:

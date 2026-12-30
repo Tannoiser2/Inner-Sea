@@ -1,10 +1,13 @@
 # KNOWN_ISSUES
 
 ## Regole e contenuti
-- **Solitario con civiltà automatiche (NPC)** del Playbook (p.20-25) non ancora implementato: oggi il solitario si gioca
-  contro le IA, che seguono le regole normali.
-- **Scenari nominati** del Playbook non ancora presenti: Caduta di Roma I e II, Annibale, Greci e Persiani, Alessandro,
-  Dario III, Dio-re d'Egitto. Mancano anche squadre, «uno contro due», creazione di scenari ed esplorazione.
+- **BOT del solitario**: implementate priorità di piazzamento, categorie delle carte, nemici, pace/guerra e rivale primario.
+  Semplificazioni dichiarate: le scelte di Enea e delle carte a bersaglio sono prese simulando l'effetto e tenendo la
+  migliore secondo le priorità; il «50% di non negare» usa il generatore della partita.
+- **La caduta di Roma II**: non ancora applicate la restrizione di metà mappa sulle carte di rimozione, i dettagli di
+  negazione/scarto forzato per gli Imperi, lo spareggio degli Eventi e le regole facoltative 9.x.
+- **Scenari nominati** ancora assenti: Caduta di Roma I, Annibale, Greci e Persiani, Alessandro, Dario III, Dio-re
+  d'Egitto. Mancano anche «uno contro due», creazione di scenari ed esplorazione.
 - **Cesare e Pompeo**: non ancora applicati il passaggio delle abilità di Roma a chi la Controlla, la carta in più a chi
   Controlla Roma e i 5/10 PV per il Controllo di Roma.
 - **Antonio e Cleopatra**: non ancora applicate le sfere d'influenza della preparazione.

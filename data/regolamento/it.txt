@@ -249,7 +249,11 @@ Da 2 a 6 civiltà con la disposizione fissa del regolamento: 2 (Egitto e Troia, 
 Scelta libera da 2 a 6 civiltà, Quattro nel mezzo, Quattro angoli, Quattro pilastri, Est contro Ovest, Sei civiltà, e le varianti su mappe ridotte (Oriente, Occidente, Popoli del mare). Si usa la preparazione libera.
 ## Situazioni storiche del Playbook
 Le guerre puniche, La seconda guerra punica, Cesare e Pompeo, Antonio e Cleopatra: iniziano in un'Epoca successiva, con regole speciali e talvolta con la Patria conquistata.
-Gli scenari maggiori del Playbook (Caduta di Roma, Annibale, Greci e Persiani, Alessandro, Dario III, il Dio-re d'Egitto), il solitario con le civiltà automatiche e la creazione di scenari arriveranno nelle prossime tappe: i limiti attuali sono descritti nel file KNOWN_ISSUES del progetto.
+## Le civiltà automatiche (BOT)
+Nel menu dei posti puoi assegnare a una civiltà il tipo BOT: segue le regole del solitario del Playbook invece di pensare come l'IA. Ha una lista di priorità per piazzare i dischi (Città e Oro prima, poi aree vicine alla Patria, poi il rivale primario), gioca le carte secondo la loro categoria e nega solo quando una carta la danneggia. Chi le toglie dischi, le fa perdere PV o carte o contesta le sue aree diventa suo nemico; a fine turno un BOT può offrirti la pace (con o senza un dono) o dichiararti guerra. Il rivale primario è il nemico con più PV, poi il più vicino.
+## La caduta di Roma II (solitario)
+Tre versioni: Difesa dell'Impero (tutta la mappa, Roma e Troia contro Visigoti e Persiani), Roma contro i Visigoti (mappa occidentale) e Bisanzio contro i Persiani (mappa orientale). Si parte dall'Epoca IV con le carte indicate dal Playbook e senza Meraviglie. Le Città romane con l'Oro non possono essere prese finché l'Impero ha abbastanza dischi; se gli invasori ne prendono una a fine Competizione la saccheggiano (+4 PV e un Talento). Le nuove Città valgono mezzo punto, Roma e Troia danno 5 PV a chi le controlla alla fine. Il primo disco che un Impero perde va sul segnapunti. La partita finisce con la Competizione del quarto turno: nella versione completa vince la squadra con più punti.
+Gli altri scenari maggiori del Playbook (Caduta di Roma I, Annibale, Greci e Persiani, Alessandro, Dario III, il Dio-re d'Egitto) e la creazione di scenari arriveranno nelle prossime tappe: i limiti attuali sono descritti nel file KNOWN_ISSUES del progetto.
 
 # Come si gioca qui {app}
 ## Il tavolo

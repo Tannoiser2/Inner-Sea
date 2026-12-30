@@ -19,4 +19,6 @@ Matrice di tracciabilità: regola (codici di [RULES_SPEC.md](RULES_SPEC.md)) →
 | R9.1-R9.6 Fine dell'Epoca, tabella, spareggi | implementate | Sim (1000 partite arrivate alla fine dell'Epoca IV), UI (schermata finale) |
 | Abilità delle 10 civiltà | implementate | Sim |
 | Scenari storici: regole speciali | parziali | vedi KNOWN_ISSUES |
-| Solitario NPC, scenari nominati, creazione di scenari | non implementati | KNOWN_ISSUES, NEXT_STEPS |
+| Solitario: BOT (priorità, categorie, nemici, pace, rivale) | implementato | Sim BOT contro IA, 0 errori |
+| La caduta di Roma II (I, II, III) | implementata in parte (vedi KNOWN_ISSUES) | Sim 3 versioni, 0 errori |
+| Altri scenari nominati, creazione di scenari | non implementati | KNOWN_ISSUES, NEXT_STEPS |

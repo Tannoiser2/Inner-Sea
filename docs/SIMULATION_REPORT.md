@@ -70,3 +70,12 @@ decisioni, una sola prova) non basta a battere la politica rapida: è il primo p
 | sei_civilta | 10 | 0 | 945 | 12.7 | 49-131 | mauretania 3, celtiberia 2, roma 2, troia 2, cartagine 1 |
 | tre_est | 10 | 0 | 325 | 12.4 | 30-139 | egitto 4, fenicia 2, micene 2, minosse 1, troia 1 |
 | tre_ovest | 10 | 0 | 291 | 12.6 | 53-147 | roma 4, mauretania 3, gallia 2, cartagine 1 |
+## Solitario (0.4)
+Partite reali eseguite con `tests/simula.gd`, BOT nel posto 1 e IA Facile negli altri posti dello scenario:
+
+| Scenario | Partite | Errori |
+|---|---|---|
+| base_4 (BOT contro Facile) | 16 | 0 |
+| caduta_roma_2_i | 4 + 10 + 6 | 0 (dopo la correzione delle invarianti) |
+| caduta_roma_2_ii | 4 + 10 + 6 | 0 |
+| caduta_roma_2_iii | 4 + 10 + 6 | 0 |

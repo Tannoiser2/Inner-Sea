@@ -26,7 +26,10 @@ func _ready() -> void:
 	var st: Dictionary = tav.m.st
 	var cl: Array = st["classifica"]
 	var vincitore: String = str(cl[0]["civ"]) if cl.size() > 0 else ""
-	var t := Tema.titolo(tr("fine_vince") % [tr("civ_" + vincitore), tav.nome_posto(int(st["civ"][vincitore]["posto"]))] if vincitore != "" else tr("tav_fine"), 44, Tema.TERRACOTTA)
+	var sq0: Array = tav.m.risultato_squadre()
+	if sq0.size() >= 2:
+		vincitore = str(sq0[0]["civ"][0])
+	var t := Tema.titolo(tr("fine_vince") % [Testi.civ(vincitore), tav.nome_posto(int(st["civ"][vincitore]["posto"]))] if vincitore != "" else tr("tav_fine"), 44, Tema.TERRACOTTA)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
 	var h := HBoxContainer.new()
@@ -49,7 +52,7 @@ func _ready() -> void:
 		em.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		em.custom_minimum_size = Vector2(48, 48)
 		tab.add_child(em)
-		tab.add_child(Tema.etichetta("%s\n%s" % [tr("civ_" + c), tav.nome_posto(int(C["posto"]))], 19, Tema.colore_civ(st, c).darkened(0.25), true))
+		tab.add_child(Tema.etichetta("%s\n%s" % [Testi.civ(c), tav.nome_posto(int(C["posto"]))], 19, Tema.colore_civ(st, c).darkened(0.25), true))
 		tab.add_child(Tema.etichetta(str(C["pv"]), 30, Tema.INCHIOSTRO, true))
 		tab.add_child(Tema.etichetta(str(cl[i]["citta"]), 22, Tema.INCHIOSTRO))
 		tab.add_child(Tema.etichetta(str(cl[i]["merav"]), 22, Tema.INCHIOSTRO))
@@ -57,6 +60,18 @@ func _ready() -> void:
 	g.st = st
 	g.custom_minimum_size = Vector2(760, 380)
 	h.add_child(g)
+	var squadre: Array = tav.m.risultato_squadre()
+	if squadre.size() >= 2:
+		var nomi_sq := []
+		for sq in squadre:
+			var parti := []
+			for c in sq["civ"]:
+				parti.append(Testi.civ(c))
+			nomi_sq.append(" e ".join(parti))
+		var ts := Tema.titolo(tr("fine_squadre") % [nomi_sq[0], squadre[0]["pv"], nomi_sq[1], squadre[1]["pv"]], 28, Tema.INCHIOSTRO)
+		ts.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(ts)
+		v.move_child(ts, 1)
 	var motivo := Tema.etichetta(tr("fine_motivo_" + str(st.get("fine_motivo", ""))) if str(st.get("fine_motivo", "")) != "" else "", 17, Tema.BRONZO)
 	v.add_child(motivo)
 	var b := HBoxContainer.new()
@@ -111,4 +126,4 @@ class Grafico extends Control:
 		for e in etichette:
 			var y: float = max(float(e[0]), ultimo + 18.0)
 			ultimo = y
-			draw_string(Tema.testo_bold, Vector2(area.end.x + 4, y + 5), tr("civ_" + e[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Tema.colore_civ(st, e[1]).darkened(0.2))
+			draw_string(Tema.testo_bold, Vector2(area.end.x + 4, y + 5), Testi.civ(e[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Tema.colore_civ(st, e[1]).darkened(0.2))

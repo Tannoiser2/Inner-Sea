@@ -272,10 +272,10 @@ func _descrivi(a: String) -> String:
 	var tipo: String = Dati.aree[a]["tipo"]
 	righe[0] += "  (" + tr("tipo_" + tipo) + ")"
 	if Dati.casa_di(a) != "":
-		righe.append(tr("area_origine_di") % tr("civ_" + Dati.casa_di(a)))
+		righe.append(tr("area_origine_di") % Testi.civ(Dati.casa_di(a)))
 	var aree: Dictionary = st.get("area", {}).get(a, {})
 	for f in aree:
-		righe.append("%s: %d" % [tr("civ_" + f) if f != "barb" else tr("barbari"), int(aree[f])])
+		righe.append("%s: %d" % [Testi.civ(f) if f != "barb" else tr("barbari"), int(aree[f])])
 	return "\n".join(righe)
 
 # ------------------------------------------------------------------ disegno

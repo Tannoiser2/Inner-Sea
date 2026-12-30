@@ -5,7 +5,7 @@ extends RefCounted
 static func cfg_ia(scenario: String, n: int, livelli: Array, seme: int) -> Dictionary:
 	var giocatori := []
 	for i in n:
-		giocatori.append({"nome": "IA %d" % (i + 1), "tipo": "ia", "livello": livelli[i % livelli.size()],
+		giocatori.append({"nome": "IA %d" % (i + 1), "tipo": "bot" if livelli[i % livelli.size()] == "bot" else "ia", "livello": livelli[i % livelli.size()],
 			"personalita": IA.PERSONALITA[i % IA.PERSONALITA.size()], "colore": Dati.COLORI[i]})
 	return {"scenario": scenario, "giocatori": giocatori, "seme": seme}
 
@@ -29,7 +29,10 @@ static func partita(cfg: Dictionary, controlla := true, limite_decisioni := 6000
 		var posto := _posto_di(m, a["chi"])
 		if not ias.has(posto):
 			var g: Dictionary = cfg["giocatori"][posto]
-			ias[posto] = IA.new(g.get("livello", "normale"), g.get("personalita", "bilanciata"), int(cfg["seme"]) * 31 + posto)
+			if g.get("tipo", "ia") == "bot":
+				ias[posto] = Npc.new(int(cfg["seme"]) * 31 + posto)
+			else:
+				ias[posto] = IA.new(g.get("livello", "normale"), g.get("personalita", "bilanciata"), int(cfg["seme"]) * 31 + posto)
 		var r = ias[posto].decidi(m)
 		var err := m.rispondi(r)
 		if err != "":

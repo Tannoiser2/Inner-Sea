@@ -320,6 +320,9 @@ func puo_mare_profondo(c: String) -> bool:
 
 ## Può la fazione f piazzare un disco in a (limiti di impilamento, mari profondi, cilindri, mappa ridotta)?
 func piazzabile(a: String, f: String, ignora_limite := false) -> bool:
+	if _regole("caduta_roma") and (f == "roma" or f == "troia") and st["civ"].has("roma") and st["civ"].has("troia"):
+		if n(a, "troia" if f == "roma" else "roma") > 0:
+			return false
 	if bloccata(a):
 		return false
 	if f != FAZ_BARB:
@@ -361,6 +364,16 @@ func chiave_ne(a: String) -> float:
 # =====================================================================================
 
 func metti(a: String, f: String, k: int = 1, ignora_limite := false) -> int:
+	var contesa_prima := contesa(a)
+	var fatti := _metti(a, f, k, ignora_limite)
+	# civiltà automatiche (BOT): chi rende Contesa un'area occupata da un BOT ne diventa nemico
+	if fatti > 0 and f != FAZ_BARB and not contesa_prima and contesa(a) and (st["fase"] == "crescita" or st["fase"] == "carte"):
+		for g in fazioni(a):
+			if g != f and g != FAZ_BARB and e_npc(g):
+				segna_nemico(g, f)
+	return fatti
+
+func _metti(a: String, f: String, k: int = 1, ignora_limite := false) -> int:
 	var fatti := 0
 	for i in k:
 		if f == FAZ_BARB and st["neri"] <= 0:
@@ -392,6 +405,9 @@ func _prendi_nero_altrove(escludi: String) -> void:
 		_togli(best, FAZ_BARB, 1)
 
 func _togli(a: String, f: String, k: int = 1) -> int:
+	if k > 0 and f != FAZ_BARB and n(a, f) > 0:
+		danno_npc(f)
+	k = _limite_oro(a, f, k)
 	var tolti := 0
 	for i in k:
 		if n(a, f) <= 0:
@@ -405,6 +421,10 @@ func _togli(a: String, f: String, k: int = 1) -> int:
 			st["neri"] += 1
 		else:
 			st["civ"][f]["riserva"] += 1
+			# La caduta di Roma II: il primo disco tolto di ciascun Impero va sul segnapunti, non in riserva
+			if _regole("caduta_roma") and (f == "roma" or f == "troia") and not st.get("primo_tolto", {}).get(f, false) and not st.get("no_primo", false):
+				st["primo_tolto"][f] = true
+				st["civ"][f]["riserva"] -= 1
 		tolti += 1
 	return tolti
 
@@ -425,12 +445,16 @@ func togli_bianco(a: String, c: String) -> void:
 func guadagna(c: String, talenti: int) -> void:
 	if talenti == 0:
 		return
+	if talenti < 0:
+		danno_npc(c)
 	st["civ"][c]["tesoro"] = max(0, st["civ"][c]["tesoro"] + talenti)
 	log_ev("log_talenti", [c, talenti])
 
 func pv(c: String, k: int) -> void:
 	if k == 0:
 		return
+	if k < 0:
+		danno_npc(c)
 	st["civ"][c]["pv"] = max(0, st["civ"][c]["pv"] + k)
 	log_ev("log_pv", [c, k])
 
@@ -483,6 +507,10 @@ func _p_partita(f: Dictionary) -> void:
 				return
 			st["comp_usate"] = {}
 			for c in st["civ"]:
+				st["civ"][c]["primario"] = ""
+				st["civ"][c]["danni_turno"] = []
+				st["civ"][c]["imperiale_usata"] = false
+			for c in st["civ"]:
 				st["civ"][c]["merav_turno"] = false
 				st["civ"][c]["abil_usata"] = false
 				st["civ"][c]["primo_bottino"] = false
@@ -499,6 +527,10 @@ func _p_partita(f: Dictionary) -> void:
 			st["fase"] = "competizione"
 			chiama("fase_competizione")
 		5:
+			if int(st["scenario"].get("fine_turno", 0)) > 0 and int(st["turno"]) >= int(st["scenario"]["fine_turno"]) and int(st["epoca"]) >= int(st["scenario"].get("epoca_fine", 4)):
+				_fine_caduta_roma()
+				fine_proc(f)
+				return
 			f["pc"] = 6
 			st["fase"] = "resa"
 			chiama("fase_resa")
@@ -539,7 +571,8 @@ func _p_preparazione(f: Dictionary) -> void:
 			var posti := []
 			for i in st["posti"].size():
 				posti.append(i)
-			mescola(posti)
+			if not sc.get("ordine_fisso", false):
+				mescola(posti)
 			v["ordine_posti"] = posti
 			v["i"] = 0
 			v["prese"] = []
@@ -552,6 +585,8 @@ func _p_preparazione(f: Dictionary) -> void:
 				return
 			var posto: int = v["ordine_posti"][v["i"]]
 			var scelta: String = st["posti"][posto].get("civ", "")
+			if sc.get("ordine_fisso", false) and sc.has("posti") and posto < sc["posti"].size():
+				scelta = sc["posti"][posto][0]
 			var riservate: Array = v["prese"].duplicate()
 			for q in st["posti"].size():
 				var cq: String = st["posti"][q].get("civ", "")
@@ -612,7 +647,7 @@ func _p_preparazione(f: Dictionary) -> void:
 				else:
 					normali.append(id)
 			mescola(normali)
-			var k = 5 * st["ordine"].size()
+			var k = int(sc.get("carte_sopra", 5 * st["ordine"].size()))
 			var sopra: Array = normali.slice(normali.size() - k)
 			var sotto: Array = normali.slice(0, normali.size() - k)
 			sotto.append_array(eventi)
@@ -626,19 +661,36 @@ func _p_preparazione(f: Dictionary) -> void:
 				return
 			var c: String = st["ordine"][v["j"]]
 			v["j"] += 1
-			chiama("pesca", {"civ": c, "n": int(st["scenario"].get("mano_iniziale", 5))})
+			chiama("pesca", {"civ": c, "n": int(st["scenario"].get("mano_iniziale_civ", {}).get(c, st["scenario"].get("mano_iniziale", 5)))})
 		8:
+			if sc.get("senza_merav", false):
+				for w in st["merav"]:
+					st["merav"][w]["stato"] = "fuori"
+			st["oro"] = {}
+			for a in sc.get("oro", {}):
+				if not bloccata(a) and st["civ"].has(sc["oro"][a][0]):
+					st["oro"][a] = {"civ": sc["oro"][a][0], "n": int(sc["oro"][a][1])}
+			st["primo_tolto"] = {}
+			if st["scenario"].get("gruppo", "") == "storico" or st["scenario"].get("gruppo", "") == "solitario":
+				for c in st["civ"]:
+					if e_npc(c):
+						for x in st["civ"]:
+							if not e_npc(x):
+								segna_nemico(c, x, true)
 			log_ev("log_inizio", [st["ordine"]])
 			fine_proc(f)
 
 func _crea_civ(c: String, posto: int) -> void:
 	var sc: Dictionary = st["scenario"]
 	var dischi: int = 100 if sc.get("doppi_dischi", false) else 50
+	if sc.get("regole", "") == "caduta_roma" and (c == "roma" or c == "troia"):
+		dischi += 1   # nessun segnapunti all'inizio: il primo disco tolto ci andrà (regola speciale 3b)
 	var colore: String = st["posti"][posto].get("colore", Dati.COLORI[posto % 6])
 	st["civ"][c] = {"id": c, "posto": posto, "attiva": true, "colore": colore,
 		"riserva": dischi - 2, "pronti": 0, "tesoro": 0, "bottino": 0, "pv": 0, "mano": [], "invest": {},
 		"enea": false, "passato": false, "merav_turno": false, "abil_usata": false, "primo_bottino": false,
-		"pesca_meno": 0, "navigatore": false}
+		"pesca_meno": 0, "navigatore": false,
+		"npc": st["posti"][posto].get("tipo", "") == "bot", "nemici": [], "primario": "", "danni_turno": []}
 	log_ev("log_sceglie_civ", [st["posti"][posto]["nome"], c])
 
 ## Schieramento libero (preparazione standard del Playbook): 12 dischi attorno all'area d'origine
@@ -797,8 +849,11 @@ func _p_crescita_civ(f: Dictionary) -> void:
 		1:
 			# Ritiro: togli dischi non di Città
 			var opz := [""]
+			var gia: Array = v.get("ritirate", [])
 			for a in aree_di(c):
 				if not e_citta(a, c):
+					if _regole("caduta_roma") and gia.has(a):
+						continue
 					opz.append(a)
 			if opz.size() == 1:
 				f["pc"] = 3
@@ -810,12 +865,22 @@ func _p_crescita_civ(f: Dictionary) -> void:
 				f["pc"] = 3
 				return
 			_togli(v["rit"], c, 1)
+			if not v.has("ritirate"):
+				v["ritirate"] = []
+			v["ritirate"].append(v["rit"])
 			log_ev("log_ritiro", [c, v["rit"]])
 			f["pc"] = 1
 		3:
 			st["passo"] = "acquisizione"
 			var k := acquisizione_base(c)
 			var minimo: int = int(st["scenario"].get("crescita_minima", {}).get(c, 3))
+			v["supply_iniziale"] = C["riserva"]
+			if e_invasore(c) and dischi_mappa(c) == 0:
+				# La caduta di Roma II: un invasore senza dischi sulla mappa riceve esattamente 12 Pronti
+				k = 12
+				minimo = 12
+				st["ingresso"] = st.get("ingresso", {})
+				st["ingresso"][c] = _ingresso_invasore(c)
 			if v["supply_iniziale"] <= 2:
 				k = min(k, C["riserva"])
 			else:
@@ -847,7 +912,9 @@ func _p_crescita_civ(f: Dictionary) -> void:
 			if v["reins"] == "":
 				f["pc"] = 8
 				return
+			st["no_primo"] = true
 			_togli(v["reins"], c, 1)
+			st["no_primo"] = false
 			C["riserva"] -= 1
 			C["pronti"] += 1
 			v["citta"].erase(v["reins"])
@@ -876,7 +943,7 @@ func acquisizione_base(c: String) -> int:
 	for a in aree_di(c):
 		if Dati.terra(a) and n(a, c) == 2:
 			k += 1
-		if Dati.basso(a):
+		if Dati.basso(a) and not st["scenario"].get("senza_mari", false):
 			mari += 1
 		if Dati.terra(a) or Dati.basso(a):
 			var zona: Array = [a] + Dati.adiacenti(a)
@@ -891,6 +958,11 @@ func acquisizione_base(c: String) -> int:
 ## Dove può schierare un disco Pronto
 func aree_schieramento(c: String) -> Array:
 	var r := {}
+	if dischi_mappa(c) == 0 and st.get("ingresso", {}).has(c):
+		var ing: String = st["ingresso"][c]
+		return [ing] if piazzabile(ing, c) else []
+	if dischi_mappa(c) == 0 and casa_di(c) == "":
+		return []
 	if dischi_mappa(c) == 0:
 		var casa: String = Dati.CASA[c]
 		for a in [casa] + Dati.adiacenti(casa):
@@ -1020,12 +1092,16 @@ func _p_gioca(f: Dictionary) -> void:
 	match f["pc"]:
 		0:
 			st["civ"][c]["mano"].erase(id)
+			st["autore"] = c
+			st["autore_comp"] = false
+			st["carta_corrente"] = id
 			log_ev("log_gioca", [c, id])
 			f["pc"] = 1
 			chiama("c" + str(id), {"civ": c, "id": id}, "esito")
 		1:
 			var esito = v.get("esito", "")
 			var leg: String = Dati.carte[id]["legenda"]
+			st["autore"] = ""
 			if esito == "investita":
 				pass
 			elif esito == "rimossa":
@@ -1322,6 +1398,7 @@ func _p_fase_competizione(f: Dictionary) -> void:
 			st["comp_area"] = prossima
 			chiama("competizione", {"a": prossima})
 		4:
+			saccheggio_oro()
 			# fine fase: bottino al tesoro, via i bianchi, cilindri di Superstizione e di Dominio dei mari
 			for c in st["civ"]:
 				st["civ"][c]["tesoro"] += st["civ"][c]["bottino"]
@@ -1340,20 +1417,26 @@ func _p_fase_competizione(f: Dictionary) -> void:
 			st["comp_area"] = ""
 			fine_proc(f)
 
+func _chiave_ordine(a: String) -> float:
+	var g: String = st.get("scenario", {}).get("gruppo", "")
+	if (g == "storico" or g == "solitario") and ci_sono_npc():
+		return categoria_solitario(a) * 100000.0 + chiave_ne(a)
+	return chiave_ne(a)
+
 func _prossima_contesa() -> String:
 	var best := ""
 	var bk := INF
 	for a in st["area"]:
 		if st["comp_fatte"].has(a) or not contesa(a):
 			continue
-		var k := chiave_ne(a)
+		var k := _chiave_ordine(a)
 		if k < bk:
 			bk = k
 			best = a
 	for a in st["bianchi"]:
 		if best == a or st["comp_fatte"].has(a) or not contesa(a):
 			continue
-		var k := chiave_ne(a)
+		var k := _chiave_ordine(a)
 		if k < bk:
 			bk = k
 			best = a
@@ -1484,12 +1567,22 @@ func _p_competizione(f: Dictionary) -> void:
 				"tempio":
 					chiama("tempio", {"civ": x[1], "a": a})
 				"abilita":
+					if x[1] == "troia" and _regole("caduta_roma") and not st["civ"]["troia"].get("imperiale_usata", false):
+						# l'Impero d'Oriente ha anche l'abilità di Roma imperiale (alla prima competizione del turno)
+						st["civ"]["troia"]["imperiale_usata"] = true
+						v["coda"].push_front(["abilita_imp", "troia"])
 					chiama("abilita_comp", {"civ": x[1], "a": a})
+				"abilita_imp":
+					chiama("abilita_comp", {"civ": x[1], "a": a, "imperiale_troia": true})
 				"carta":
+					st["autore"] = x[1]
+					st["autore_comp"] = true
+					st["carta_corrente"] = int(x[2])
 					chiama("c" + str(x[2]), {"civ": x[1], "id": x[2], "area": a, "comp": true}, "esito")
 					v["ultima_carta"] = x[2]
 					v["carta_in_corso"] = true
 		13:
+			st["autore"] = ""
 			if v.get("carta_in_corso", false):
 				v["carta_in_corso"] = false
 				var id: int = v["ultima_carta"]
@@ -1623,8 +1716,12 @@ func _p_gioca_comp(f: Dictionary) -> void:
 				fine_proc(f)
 				return
 			f["pc"] = 2
+			st["autore"] = v["civ"]
+			st["autore_comp"] = true
+			st["carta_corrente"] = int(v["id"])
 			chiama("c" + str(v["id"]), {"civ": v["civ"], "id": v["id"], "area": v["area"], "comp": true, "senza_negazione": true})
 		2:
+			st["autore"] = ""
 			scarta(int(v["id"]))
 			fine_proc(f)
 
@@ -1657,6 +1754,9 @@ func _p_fase_resa(f: Dictionary) -> void:
 		1:
 			st["passo"] = "vittoria"
 			for c in attive():
+				if _regole("caduta_roma"):
+					pv(c, punti_caduta_roma(c))
+					continue
 				var k := n_citta(c)
 				for w in st["merav"]:
 					var m: Dictionary = st["merav"][w]
@@ -1676,6 +1776,8 @@ func _p_fase_resa(f: Dictionary) -> void:
 					k += mo / 4
 				pv(c, k)
 			f["pc"] = 2
+			if ci_sono_npc() and not ["storico", "solitario"].has(st["scenario"].get("gruppo", "")):
+				chiama("ostilita_npc")
 		2:
 			st["passo"] = "ordine"
 			f["pc"] = 3
@@ -1998,7 +2100,10 @@ func invarianti() -> Array:
 	var dischi: int = 100 if st["scenario"].get("doppi_dischi", false) else 50
 	for c in st["civ"]:
 		var C: Dictionary = st["civ"][c]
-		var t: int = C["riserva"] + C["pronti"] + dischi_mappa(c) + 2
+		var segnalini := 2
+		if _regole("caduta_roma") and (c == "roma" or c == "troia"):
+			segnalini = 1 + (1 if st.get("primo_tolto", {}).get(c, false) else 0)
+		var t: int = C["riserva"] + C["pronti"] + dischi_mappa(c) + segnalini
 		for k in C["invest"]:
 			t += int(C["invest"][k])
 		for w in st["merav"]:
@@ -2035,3 +2140,435 @@ func invarianti() -> Array:
 				errori.append("carta duplicata %d" % id)
 			viste[int(id)] = true
 	return errori
+
+
+# =====================================================================================
+# CIVILTÀ AUTOMATICHE (BOT, Playbook p.20-25 e «NPC Hostility» p.55)
+# =====================================================================================
+
+func e_npc(c: String) -> bool:
+	return st["civ"].has(c) and st["civ"][c].get("npc", false)
+
+func ci_sono_npc() -> bool:
+	for c in st["civ"]:
+		if e_npc(c) and st["civ"][c]["attiva"]:
+			return true
+	return false
+
+func nemici_di(c: String) -> Array:
+	return st["civ"][c].get("nemici", []) if st["civ"].has(c) else []
+
+func segna_nemico(npc: String, x: String, silenzioso_ := false) -> void:
+	if not e_npc(npc) or x == npc or x == FAZ_BARB or not st["civ"].has(x):
+		return
+	# gli invasori della Caduta di Roma non sono mai nemici fra loro
+	if e_invasore(npc) and e_invasore(x):
+		return
+	var l: Array = st["civ"][npc]["nemici"]
+	if not l.has(x):
+		l.append(x)
+		if not silenzioso_:
+			log_ev("log_npc_nemico", [npc, x])
+
+func togli_nemico(npc: String, x: String) -> void:
+	var l: Array = st["civ"][npc]["nemici"]
+	if l.has(x):
+		l.erase(x)
+		if st["civ"][npc]["primario"] == x:
+			st["civ"][npc]["primario"] = ""
+		log_ev("log_npc_pace", [npc, x])
+
+## Una carta giocata da un'altra civiltà fa perdere qualcosa a un BOT: ne diventa nemica
+func danno_npc(vittima: String) -> void:
+	var autore: String = st.get("autore", "")
+	if autore == "" or autore == vittima or not e_npc(vittima):
+		return
+	segna_nemico(vittima, autore)
+	var d: Array = st["civ"][vittima]["danni_turno"]
+	if not d.has(autore):
+		d.append(autore)
+
+## Nemico primario (Playbook p.21): scelto all'inizio di Crescita, Carte o Competizione e valido fino a fine turno
+func primario(c: String) -> String:
+	var C: Dictionary = st["civ"][c]
+	var l: Array = []
+	for x in C["nemici"]:
+		if st["civ"].has(x) and st["civ"][x]["attiva"]:
+			l.append(x)
+	if l.is_empty():
+		return ""
+	if l.size() == 1:
+		return l[0]
+	if C["primario"] != "" and l.has(C["primario"]):
+		return C["primario"]
+	var casa: String = casa_di(c)
+	var mie_merav := []
+	for w in st["merav"]:
+		if st["merav"][w]["civ"] == c and st["merav"][w]["area"] != "":
+			mie_merav.append(st["merav"][w]["area"])
+	var mie_citta := citta_di(c)
+	var criteri := [
+		func(x): return n(casa, x) if casa != "" else 0,
+		func(x):
+			var t := 0
+			for a in mie_merav:
+				t += n(a, x)
+			return t,
+		func(x):
+			var t := 0
+			for a in mie_citta:
+				t += n(a, x)
+			return t,
+		func(x):
+			var t := 0
+			for a in (Dati.adiacenti(casa) if casa != "" else []):
+				t += n(a, x)
+			return t,
+		func(x): return int(st["civ"][x]["pv"]),
+		func(x): return n_citta(x),
+		func(x): return dischi_mappa(x),
+	]
+	var rimasti := l.duplicate()
+	for cr in criteri:
+		var mx := -1
+		var migliori := []
+		for x in rimasti:
+			var val: int = cr.call(x)
+			if val > mx:
+				mx = val
+				migliori = [x]
+			elif val == mx:
+				migliori.append(x)
+		rimasti = migliori
+		if rimasti.size() == 1:
+			break
+	C["primario"] = rimasti[casuale(rimasti.size())] if rimasti.size() > 1 else rimasti[0]
+	return C["primario"]
+
+## Estrazione dalla «Civilization Pool» (6 dischi bianchi, 4 neri): pesca k dischi senza rimpiazzo
+func estrai_pool(k: int) -> Dictionary:
+	var pool := ["b", "b", "b", "b", "b", "b", "n", "n", "n", "n"]
+	mescola(pool)
+	var r := {"bianco": false, "nero": false}
+	for i in clamp(k, 0, 10):
+		if pool[i] == "b":
+			r["bianco"] = true
+		else:
+			r["nero"] = true
+	return r
+
+func _vicini(c: String, x: String) -> bool:
+	## un disco di c dentro o accanto a un'area occupata da x
+	for a in aree_di(x):
+		if n(a, c) > 0:
+			return true
+		for b in Dati.adiacenti(a):
+			if n(b, c) > 0:
+				return true
+	return false
+
+func _presso_casa(x: String, npc: String) -> bool:
+	var casa: String = casa_di(npc)
+	if casa == "":
+		return false
+	if n(casa, x) > 0:
+		return true
+	for b in Dati.adiacenti(casa):
+		if n(b, x) > 0:
+			return true
+	return false
+
+func _p_ostilita_npc(f: Dictionary) -> void:
+	var v: Dictionary = f["v"]
+	match f["pc"]:
+		0:
+			# 1. offerte di pace dei giocatori ai BOT nemici
+			v["offerte"] = []
+			for x in st["ordine"]:
+				if e_npc(x) or not st["civ"][x]["attiva"]:
+					continue
+				for g in st["ordine"]:
+					if e_npc(g) and st["civ"][g]["attiva"] and nemici_di(g).has(x):
+						v["offerte"].append([x, g])
+			v["i"] = 0
+			v["pace_fatta"] = []
+			f["pc"] = 1
+		1:
+			if v["i"] >= v["offerte"].size():
+				f["pc"] = 3
+				return
+			var x: String = v["offerte"][v["i"]][0]
+			var g: String = v["offerte"][v["i"]][1]
+			var opz := ["no", "senza_dono"]
+			if int(st["civ"][x]["tesoro"]) > 0:
+				opz.append("dono_talento")
+			if st["civ"][x]["mano"].size() > 0:
+				opz.append("dono_carta")
+			f["pc"] = 2
+			chiedi(x, "opzione", opz, "pace", "msg_pace_offerta", [g])
+		2:
+			var x: String = v["offerte"][v["i"]][0]
+			var g: String = v["offerte"][v["i"]][1]
+			v["i"] += 1
+			f["pc"] = 1
+			var sc: String = v["pace"]
+			if sc == "no":
+				return
+			var k := 0
+			if sc == "dono_talento":
+				guadagna(x, -1)
+				guadagna(g, 1)
+				k += 1
+			elif sc == "dono_carta":
+				var id: int = st["civ"][x]["mano"].pop_back()
+				st["civ"][g]["mano"].append(id)
+				k += 1
+			if not _vicini(g, x):
+				k += 1
+			if int(st["civ"][g]["pv"]) > int(st["civ"][x]["pv"]):
+				k += 1
+			if n_citta(g) > n_citta(x):
+				k += 1
+			if primario(g) == x and _giocatori_umani() >= 2:
+				k -= 1
+			if estrai_pool(k)["bianco"]:
+				togli_nemico(g, x)
+				v["pace_fatta"].append(g)
+			else:
+				log_ev("log_npc_rifiuta", [g, x])
+		3:
+			# 2. dichiarazioni di guerra dei BOT verso i giocatori (dal BOT con più PV)
+			var npcs := []
+			for g in st["ordine"]:
+				if e_npc(g) and st["civ"][g]["attiva"] and not v["pace_fatta"].has(g):
+					npcs.append(g)
+			npcs.sort_custom(func(p, q): return int(st["civ"][p]["pv"]) > int(st["civ"][q]["pv"]))
+			for g in npcs:
+				for x in st["ordine"]:
+					if e_npc(x) or not st["civ"][x]["attiva"] or nemici_di(g).has(x):
+						continue
+					var k := 0
+					if _vicini(g, x):
+						k += 1
+					if _presso_casa(x, g):
+						k += 1
+					if int(st["civ"][x]["pv"]) > int(st["civ"][g]["pv"]):
+						k += 1
+					if n_citta(x) > n_citta(g):
+						k += 1
+					if st["civ"][g]["danni_turno"].has(x):
+						k += 1
+					if g == "minosse":
+						for a in aree_di(g):
+							if Dati.mare(a) and n(a, x) > 0:
+								k += 1
+								break
+					if estrai_pool(min(k, 5))["nero"]:
+						segna_nemico(g, x)
+						# chi diventa nemico di un giocatore non è più nemico degli altri BOT
+						for h in st["civ"]:
+							if e_npc(h) and h != g:
+								togli_nemico(g, h)
+								togli_nemico(h, g)
+			# 3. pace fra i BOT
+			for g in st["ordine"]:
+				if not e_npc(g):
+					continue
+				for h in nemici_di(g).duplicate():
+					if not e_npc(h):
+						continue
+					var k := 0
+					if not _vicini(g, h):
+						k += 1
+					if int(st["civ"][g]["pv"]) > int(st["civ"][h]["pv"]):
+						k += 1
+					if n_citta(g) > n_citta(h):
+						k += 1
+					if estrai_pool(k)["bianco"]:
+						togli_nemico(g, h)
+			# 4. guerra fra i BOT: solo quelli senza nemici e senza pace fatta in questo turno
+			var liberi := []
+			for g in st["ordine"]:
+				if e_npc(g) and st["civ"][g]["attiva"] and nemici_di(g).is_empty() and not v["pace_fatta"].has(g):
+					liberi.append(g)
+			for g in liberi:
+				var altri := liberi.duplicate()
+				altri.erase(g)
+				altri.sort_custom(func(p, q): return int(st["civ"][p]["pv"]) < int(st["civ"][q]["pv"]))
+				for h in altri:
+					if not nemici_di(g).is_empty():
+						break
+					var k := 0
+					if _vicini(g, h):
+						k += 1
+					if _presso_casa(h, g):
+						k += 1
+					if int(st["civ"][h]["pv"]) > int(st["civ"][g]["pv"]):
+						k += 1
+					if n_citta(h) > n_citta(g):
+						k += 1
+					if st["civ"][g]["danni_turno"].has(h):
+						k += 1
+					if estrai_pool(min(k, 5))["nero"]:
+						segna_nemico(g, h)
+			fine_proc(f)
+
+func _giocatori_umani() -> int:
+	var k := 0
+	for c in st["civ"]:
+		if not e_npc(c) and st["civ"][c]["attiva"]:
+			k += 1
+	return k
+
+
+# =====================================================================================
+# SCENARI DEL SOLITARIO: ORO, INVASORI, LA CADUTA DI ROMA II (Playbook p.23, 26-31)
+# =====================================================================================
+
+func _regole(nome: String) -> bool:
+	return str(st.get("scenario", {}).get("regole", "")) == nome
+
+func e_invasore(c: String) -> bool:
+	return st.get("scenario", {}).get("invasori", []).has(c)
+
+## Area d'origine della civiltà ("" per gli invasori, che non ne hanno)
+func casa_di(c: String) -> String:
+	if st.get("scenario", {}).get("senza_casa", []).has(c):
+		return ""
+	return Dati.CASA.get(c, "")
+
+## Primo disco degli invasori: i Visigoti in Aquitania o Gallia, i Persiani in una delle cinque terre orientali (p.29)
+func _ingresso_invasore(c: String) -> String:
+	var id := pesca_una()
+	if id == 0:
+		id = casuale(103) + 1
+	if not carta_evento(id):
+		st["mazzo"].append(id)
+		mescola(st["mazzo"])
+	else:
+		scarta(id)
+	if c == "gallia":
+		return "aquitania" if id % 2 == 1 else "gaul"
+	var prima := int(str(id)[0])
+	if prima <= 2:
+		return "carchemish"
+	if prima <= 4:
+		return "hamath"
+	if prima <= 6:
+		return "palmyra"
+	if prima <= 8:
+		return "canaan"
+	return "petra"
+
+## Protezione dell'Oro: una carta (non Competizione) toglie al più 1 disco del proprietario e mai l'ultimo;
+## nella Caduta di Roma II, con entrambi gli Ori in Roma o Troia, nessuna carta (nemmeno il Traditore) toglie dischi
+func _limite_oro(a: String, f: String, k: int) -> int:
+	var oro: Dictionary = st.get("oro", {})
+	if not oro.has(a) or oro[a]["civ"] != f or str(st.get("autore", "")) == "":
+		return k
+	var comp: bool = st.get("autore_comp", false)
+	var traditore: bool = int(st.get("carta_corrente", 0)) == 45
+	if _regole("caduta_roma") and (a == "rome" or a == "troy") and int(oro[a]["n"]) >= 2 and (not comp or traditore):
+		return 0
+	if comp:
+		return k
+	var chiave := "%s|%s" % [a, str(st.get("carta_corrente", 0))]
+	var gia: Dictionary = st.get("oro_tolti", {})
+	if gia.has(chiave):
+		return 0
+	var possibili: int = min(k, 1, n(a, f) - 1)
+	if possibili > 0:
+		gia[chiave] = true
+		st["oro_tolti"] = gia
+	return max(0, possibili)
+
+## Saccheggio dell'Oro a fine Competizione: chi lo Controlla, se BOT o Barbari, lo porta via (BOT: 4 PV e 1 talento)
+func saccheggio_oro() -> void:
+	var oro: Dictionary = st.get("oro", {})
+	for a in oro.keys():
+		if int(oro[a]["n"]) <= 0:
+			continue
+		var ctrl := controllore(a)
+		if ctrl == "" or ctrl == oro[a]["civ"]:
+			continue
+		if ctrl == FAZ_BARB or e_npc(ctrl) or e_invasore(ctrl):
+			oro[a]["n"] = int(oro[a]["n"]) - 1
+			log_ev("log_oro_saccheggiato", [ctrl, a])
+			if ctrl != FAZ_BARB:
+				pv(ctrl, 4)
+				guadagna(ctrl, 1)
+
+## Punti della Caduta di Roma II al conteggio dei PV (regola speciale 5)
+func punti_caduta_roma(c: String) -> int:
+	var k := 0
+	var mezzi := 0
+	for a in citta_di(c):
+		if a == "rome" or a == "troy" or st.get("oro", {}).has(a) and int(st["oro"][a]["n"]) > 0:
+			k += 1
+		else:
+			mezzi += 1
+	if c == "roma" or c == "troia":
+		for capitale in ["rome", "troy"]:
+			if n(capitale, c) > 0:
+				k += 1
+				if st.get("oro", {}).has(capitale):
+					k += int(st["oro"][capitale]["n"])
+	# mezzo punto per le altre Città: i mezzi punti si accumulano da un turno all'altro
+	var resto: int = int(st.get("mezzi_pv", {}).get(c, 0)) + mezzi
+	k += resto / 2
+	if not st.has("mezzi_pv"):
+		st["mezzi_pv"] = {}
+	st["mezzi_pv"][c] = resto % 2
+	return k
+
+func _fine_caduta_roma() -> void:
+	for capitale in ["rome", "troy"]:
+		var ctrl := controllore(capitale)
+		if ctrl != "" and ctrl != FAZ_BARB and st["civ"].has(ctrl):
+			pv(ctrl, 5)
+	st["fine_motivo"] = "fine_scenario"
+	_classifica_finale()
+
+## Totali delle squadre (versione I: i due Imperi contro i due Invasori)
+func risultato_squadre() -> Array:
+	var r := []
+	for sq in st.get("scenario", {}).get("squadre", []):
+		var t := 0
+		for c in sq:
+			if st["civ"].has(c):
+				t += int(st["civ"][c]["pv"])
+		r.append({"civ": sq, "pv": t})
+	r.sort_custom(func(p, q): return p["pv"] > q["pv"])
+	return r
+
+## Ordine delle competizioni negli scenari storici giocati con i BOT (Playbook p.22)
+func categoria_solitario(a: String) -> int:
+	var bot := []
+	var giocatori := []
+	for c in st["civ"]:
+		if e_npc(c):
+			bot.append(c)
+		else:
+			giocatori.append(c)
+	var oro: Dictionary = st.get("oro", {})
+	for c in bot:
+		if casa_di(c) == a:
+			return 1
+	for c in bot:
+		if oro.has(a) and oro[a]["civ"] == c or e_citta(a, c):
+			return 2
+	for c in giocatori:
+		if casa_di(c) == a:
+			return 3
+	for c in giocatori:
+		if oro.has(a) and oro[a]["civ"] == c or e_citta(a, c):
+			return 4
+	for c in giocatori:
+		var casa := casa_di(c)
+		if casa != "" and Dati.adiacente(a, casa):
+			return 5
+	for c in giocatori:
+		for b in Dati.adiacenti(a):
+			if oro.has(b) and oro[b]["civ"] == c or e_citta(b, c):
+				return 6
+	return 7
