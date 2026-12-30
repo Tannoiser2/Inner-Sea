@@ -47,6 +47,20 @@ func _ready() -> void:
 	pannello = Control.new()
 	pannello.size_flags_horizontal = SIZE_EXPAND_FILL
 	h.add_child(pannello)
+	# cambiando orientamento o dimensione della finestra il menu si ricompone
+	classe = _classe()
+	get_viewport().size_changed.connect(_ridimensionato)
+
+var classe := ""
+
+func _classe() -> String:
+	var vp := get_viewport_rect().size
+	return "%s|%s" % [vp.x < 1300.0, vp.x - 620.0 < 760.0]
+
+## si ricompone solo se cambia la disposizione (non, per esempio, quando compare la tastiera dell'iPad)
+func _ridimensionato() -> void:
+	if is_inside_tree() and regia.corrente == self and _classe() != classe:
+		regia.call_deferred("mostra_menu")
 
 func _voce(testo: String, azione: Callable, principale := false) -> void:
 	var b := Tema.pulsante(testo, 28 if principale else 24, 480)
@@ -58,30 +72,67 @@ func _voce(testo: String, azione: Callable, principale := false) -> void:
 		azione.call())
 	colonna.add_child(b)
 
+var sovrapposto: Control
+
 func _svuota() -> void:
 	for c in pannello.get_children():
 		c.queue_free()
+	if sovrapposto != null and is_instance_valid(sovrapposto):
+		sovrapposto.queue_free()
+	sovrapposto = null
+
+## Larghezza utile dei riquadri: nel pannello a destra, oppure sopra tutto lo schermo se lo spazio non basta
+func _larghezza_riquadro() -> float:
+	var vp := get_viewport_rect().size
+	var libero: float = vp.x - 620.0
+	if libero >= 760.0:
+		return min(720.0, libero - 40.0)
+	return min(720.0, vp.x - 60.0)
 
 func _riquadro(titolo_: String) -> VBoxContainer:
 	_svuota()
+	var vp := get_viewport_rect().size
+	var larg := _larghezza_riquadro()
+	var sopra: bool = vp.x - 620.0 < 760.0
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", Tema.scatola(Tema.PERGAMENA, Tema.BRONZO, 3, 10, 12, 30))
 	p.set_anchors_preset(PRESET_CENTER)
 	p.grow_horizontal = GROW_DIRECTION_BOTH
 	p.grow_vertical = GROW_DIRECTION_BOTH
-	p.custom_minimum_size = Vector2(720, 0)
-	pannello.add_child(p)
+	p.custom_minimum_size = Vector2(larg, 0)
+	if sopra:
+		# schermo stretto o verticale: il riquadro si apre sopra il menu, con un velo e il tasto Chiudi
+		sovrapposto = Control.new()
+		sovrapposto.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		var velo := ColorRect.new()
+		velo.color = Color(0.03, 0.06, 0.09, 0.8)
+		velo.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		velo.gui_input.connect(func(e):
+			if e is InputEventMouseButton and e.pressed:
+				_svuota())
+		sovrapposto.add_child(velo)
+		sovrapposto.add_child(p)
+		add_child(sovrapposto)
+	else:
+		pannello.add_child(p)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 14)
 	p.add_child(v)
-	v.add_child(Tema.titolo(titolo_, 34, Tema.INCHIOSTRO))
+	var testa := HBoxContainer.new()
+	var tt := Tema.titolo(titolo_, 34, Tema.INCHIOSTRO)
+	tt.size_flags_horizontal = SIZE_EXPAND_FILL
+	testa.add_child(tt)
+	var chiudi := Tema.pulsante(tr("chiudi"), 20)
+	chiudi.pressed.connect(_svuota)
+	testa.add_child(chiudi)
+	v.add_child(testa)
 	return v
 
 func _entra() -> void:
 	var v := _riquadro(tr("menu_entra"))
 	var spiega := Tema.etichetta(tr("entra_spiega"), 20, Tema.INCHIOSTRO)
 	spiega.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	spiega.custom_minimum_size.x = 640
+	spiega.custom_minimum_size.x = _larghezza_riquadro() - 80.0
 	v.add_child(spiega)
 	var codice := LineEdit.new()
 	codice.placeholder_text = tr("entra_codice")
@@ -126,7 +177,7 @@ func _opzioni() -> void:
 		s.max_value = 1
 		s.step = 0.05
 		s.value = float(imp[k])
-		s.custom_minimum_size.x = 320
+		s.custom_minimum_size.x = min(320.0, _larghezza_riquadro() - 300.0)
 		s.value_changed.connect(func(x):
 			imp[k] = x
 			regia.salva_impostazioni())
@@ -162,7 +213,7 @@ func _riga(nome: String, c: Control) -> HBoxContainer:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 20)
 	var l := Tema.etichetta(nome, 22, Tema.INCHIOSTRO)
-	l.custom_minimum_size.x = 260
+	l.custom_minimum_size.x = 260 if _larghezza_riquadro() >= 640.0 else 200
 	h.add_child(l)
 	h.add_child(c)
 	return h
